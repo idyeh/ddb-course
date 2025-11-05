@@ -1,0 +1,460 @@
+---
+title: "分布式数据库开发"
+subtitle: "第6讲：快照与恢复"
+author: "叶鸿"
+date: "2025-10-29"
+lang: zh-CN
+format:
+  revealjs:
+    theme: [default]
+    slide-number: true
+    toc: false
+    overview: true
+    transition: slide
+    code-line-numbers: true
+    preview-links: auto
+    chalkboard: true
+mermaid-format: svg
+---
+
+# 导入与学习目标
+
+## 本讲要点
+- **崩溃恢复**：预写日志（WAL）、检查点（Checkpoint）、重启流程（分析/重做/撤销）
+- **一致读**：MVCC 快照与隔离级别，Follower Read 的有界滞后
+- **时间旅行**：按时间/版本查询、状态重建与审计回放
+
+## 叙事逻辑 {.smaller}
+- **WAL**：先写日志，再更新内存/页，崩溃后可“重做”
+- **检查点**：把“已确认的一致状态”刷成快照，**缩短恢复时间**
+- **快照读**：给读者一个**稳定视图**（版本 ≤ 读时戳）
+- **Follower Read**：读副本的**有界旧视图**，换取可用性和负载
+- **时间旅行**：沿日志或版本回溯，**重建任意时刻状态**
+
+::: callout-tip
+为实现低 RTO/RPO，我们先从存储写入的最小承诺开始，“先记账再改账”
+:::
+
+::: callout-note
+RTO (Recovery Time Objective) vs RPO (Recovery Point Objective)
+:::
+
+# 崩溃恢复
+
+## WAL
+
+- 任何数据页被修改前，对应日志先持久化
+- 崩溃重启后：
+
+  - **重做（redo）**已持久化的提交日志
+  - **撤销（undo）**未完成的更新
+
+- 优点：顺序写、高吞吐
+- 缺点：恢复需重做，若无检查点则时间长
+
+## WAL
+
+```{mermaid}
+flowchart LR
+  Q[事务更新内存页] --> L["WAL Append(fs:sync)"]
+  L --> D[数据页异步落盘]
+  D --> S[一致状态]
+  style L fill:#e6f7ff,stroke:#1890ff
+```
+
+## 检查点
+
+* **目标**：定期把一部分脏页刷盘，并记录下次开始重做的**日志序列号**（LSN）
+* **形式**：
+
+  - Sharp：冻结写，批量刷
+  - Fuzzy：不停写，记录活跃事务集与脏页表
+
+* **效果**：缩短恢复重做的窗口，可与 WAL 互补
+
+## 重启恢复
+
+1. **分析（Analysis）**：找出崩溃时活跃事务、最早需要重做的脏页
+2. **重做（Redo）**：从最小需要 LSN 顺序重做，补齐持久状态
+3. **撤销（Undo）**：回滚未完成事务的影响（反向重做补偿日志）
+
+::: callout-tip
+**先补齐，再回滚**，检查点越新，重做越短。
+:::
+
+## ARIES
+
+- **A**lgorithms for **R**ecovery and **I**solation **E**xploiting **S**emantics  
+- **缓冲策略**：支持 steal / no-force
+
+  - **steal**：未提交页可被刷盘（故需 UNDO）  
+  - **no-force**：提交时不强制把所有脏页刷盘（故需 REDO）
+
+- **核心哲学**：**Repeat History**，重启时把历史重演到崩溃点，然后**选择性撤销**未完成事务
+- **工程目标**：高并发、崩溃后**快速恢复**、**幂等**（可安全地重复重做）
+
+## WAL 规则与日志序列号
+
+- **LSN** 是单调递增的日志序列号，每条日志一个 LSN  
+- **pageLSN**：数据页头部记录影响该页的**最新日志 LSN** 
+- **WAL**的两条规则：
+
+  - **Write 规则**：`flush(log) ≥ pageLSN` 之后才允许把该页刷盘  
+  - **Commit 规则**：事务提交前，必须把其所有日志（含 COMMIT）刷到稳定存储 
+
+崩溃后，**日志是完整事实**；数据页可能旧，但可通过 **REDO** 补齐
+
+## 日志记录的类型与字段
+
+- 共同字段：`{ lsn, prevLSN, xid, type, pageID?, redoInfo?, undoInfo? }`
+- 常见类型：
+  - `UPDATE`（含 `pageID`, `redoInfo`, `undoInfo`）  
+  - `CLR`（**补偿日志**，redo-only，含 `undoNextLSN` 指向下一条要撤销的日志）  
+  - `BEGIN`, `COMMIT`, `ABORT`, `END`  
+  - `BEGIN_CKPT`, `END_CKPT`（携带 DPT/TT 快照，模糊检查点）
+
+## 事务表与脏页表
+- **事务表（Transaction Table，TT）**：
+
+  - `xid -> { status ∈ {RUNNING, COMMITTING, ABORTED}, lastLSN }`
+  - 决定谁是胜者或败者，以及 UNDO 起点
+
+- **脏页表（Dirty Page Table，DPT）**：
+
+  - `pageID -> recLSN`，该页第一次变脏的日志 LSN，作为 REDO 起点候选
+  - 决定 REDO 的最早扫描位置（`min(recLSN)`）和**是否需要重做某页**
+
+
+## 模糊检查点
+
+- 写 `BEGIN_CKPT`，把当前 **DPT/TT** 的快照写入，`END_CKPT`  
+- 特点：**不阻塞**前台更新，检查点期间仍可有新脏页或新事务  
+- 意义：恢复时从最近的 `END_CKPT` 读取 DPT/TT 初值，可以加快 分析阶段
+
+
+## 三阶段恢复
+
+```{mermaid}
+flowchart LR
+  A[Analysis] --> B[Redo]
+  B --> C[Undo]
+  A:::phase --> B:::phase --> C:::phase
+  classDef phase fill:#eef7ff,stroke:#357abd,stroke-width:1px
+```
+
+## Analysis：重建现场 {.smaller}
+
+* 从**最近的 `END_CKPT`** 后扫描到日志尾
+* 重建/更新 **TT** 与 **DPT**：
+
+  * 见到 `UPDATE(pageID, lsn)`：若 `pageID∉DPT`，则 `DPT[pageID]=lsn`（首次变脏）
+  * 更新 TT 中该 `xid` 的 `lastLSN`、`status`
+* 结果：
+
+  * **胜者**：`status∈{COMMITTING}` 的事务
+  * **败者**：`status∈{RUNNING, ABORTED}` 的事务（待 UNDO）
+  * **Redo 起点**：`startLSN = min(DPT.recLSN)`
+
+## Redo：重复历史 {.smaller}
+
+* 从 `startLSN` 起向前扫描日志
+* **Redo 测试**：
+
+  1. 该条是否影响某 `pageID`，且 `pageID ∈ DPT`？
+  2. `DPT[pageID].recLSN ≤ lsn`？（该页在此之前已脏）
+  3. 读入该页，若 `page.pageLSN < lsn` 则**执行 REDO** 并把 `page.pageLSN = lsn`
+* 含 `CLR` 也要按上面规则 **重做**（CLR 是 redo-only）
+
+## Undo：逆序撤销败者 {.smaller}
+
+* 用一个 **最大堆/优先队列**（按 `lastLSN` 降序）并行回溯
+* 对每条要撤销的 `UPDATE`：
+
+  * 写一条 **CLR**（包含重做信息 + `undoNextLSN` = 被撤销日志的 `prevLSN`）
+  * 执行 CLR 的 **redo 部分**（把页面恢复到撤销后的状态）
+  * 把该事务当前指针跳到 `undoNextLSN`，继续
+* 当回溯到 `BEGIN`，写 `END`，事务恢复完成
+
+::: callout-important
+CLR **不会再被 UNDO**（redo-only），保证恢复过程 **幂等**
+:::
+
+## 示例 {.smaller}
+
+**日志（按 LSN 升序）**
+
+|   LSN | prevLSN | XID | TYPE      | Page | Note                |
+| ----: | ------: | --: | --------- | :--: | :------------------ |
+|    10 |       - |   1 | BEGIN     |   -  |                     |
+|    20 |      10 |   1 | UPDATE    |   A  | A 被改脏 → `DPT[A]=20` |
+|    30 |      20 |   1 | UPDATE    |   B  | `DPT[B]=30`         |
+|    40 |       - |   2 | BEGIN     |   -  |                     |
+|    50 |      30 |   1 | COMMIT    |   -  | X1 Winner           |
+|    60 |      40 |   2 | UPDATE    |   A  | A 仍在 DPT            |
+|    70 |      60 |   2 | UPDATE    |   C  | `DPT[C]=70`         |
+|    80 |      70 |   2 | ABORT     |   -  | X2 Loser            |
+| **X** |         |     | **Crash** |      | **崩溃**              |
+
+## 示例 {.smaller}
+
+* **Analysis**：
+
+  * `DPT={ A:20, B:30, C:70 }`
+  * `TT{ X1:COMMITTING(last=50), X2:ABORTED(last=80) }`
+  * `startLSN = min{20,30,70} = 20`
+  * `Winners={1}`
+  * `Losers={2}`
+* **Redo**（从 20）：检查页 `A/B/C` 的 `pageLSN` 与 DPT 条件，补齐到 LSN 70
+* **Undo**：从 X2 的 `lastLSN=80` 回溯，撤销 70、60，生成相应 **CLR**；最终写 `END`
+
+
+## 小测
+
+**单选**：下列哪个**决定 REDO 起点**？
+
+A. TT 中最小 `lastLSN`
+
+B. DPT 中最小 `recLSN`
+
+C. 第一次 UPDATE 的 LSN
+
+D. 最近一次 BEGIN_CKPT 的 LSN
+
+
+# 读一致性
+
+## 理想和现实
+- **我们要的读一致性**：稳定视图、可预期延迟、成本可控  
+- **两条主线**：  
+
+  1. **MVCC 快照读**：给定 `ts_read`，读到当时的**一致切片**  
+  2. **Follower Read**：读副本的**有界旧**，用滞后换吞吐和就近性  
+
+
+## 一致快照 {.smaller}
+
+- 一致快照 = 一致切片（Consistent Cut）
+- 由 TSO/HLC 分配 `ts_read`（全局单调）  
+- 每个分片返回**不超过 `ts_read` 的最新版本**  
+- 若某分片未追至 `ts_read`，有等待/回退策略
+
+```{mermaid}
+flowchart LR
+  TSO["TSO/HLC 分配 ts_read"] --> S1["分片1 版本 ≤ ts_read"]
+  TSO --> S2["分片2 版本 ≤ ts_read"]
+  TSO --> S3["分片3 版本 ≤ ts_read"]
+  S1 --> AGG[协调者聚合]
+  S2 --> AGG
+  S3 --> AGG
+  AGG --> RES[一致结果]
+```
+
+
+## MVCC 快照读：版本可见性规则
+
+* 版本链：`(ts_commit, value, tombstone)` **按 ts 递减**
+* **可见性**：返回**第一个 `ts_commit ≤ ts_read` 的版本**
+* 优点：读**无锁**、吞吐高，与 SI/Serializable 隔离级别结合实现不同语义
+* 风险：**SI 可能写偏差**（跨对象不变式），需**物化冲突/SSI/显式锁**
+
+
+## 隔离级别
+
+串行语义从强到弱
+
+```{mermaid}
+flowchart TB
+  S["Serializable(可序列化)"] --> RR["Repeatable Read / Snapshot Isolation"]
+  RR --> RC["Read Committed"]
+  RC --> RU["Read Uncommitted"]
+  classDef strong fill:#d9f7be,stroke:#389e0d,color:#000
+  classDef mid fill:#ffe58f,stroke:#d48806,color:#000
+  classDef weak fill:#ffccc7,stroke:#cf1322,color:#000
+  class S strong
+  class RR mid
+  class RC mid
+  class RU weak
+```
+
+
+## 快照读的执行流水 {.smaller}
+
+1. **分配 `ts_read`** 请求到达协调者
+2. 发送到每个目标分片：`READ ≤ ts_read`
+3. **等待门槛**：若副本可见时间 `< ts_read` → 等到阈值/改读 leader
+4. 聚合/排序/分页在**快照视图**上完成
+
+> **降级策略**：按查询 SLA 选择从等到超时到改读 leader/放宽 `ts_read` 界限。
+
+
+## Follower Read：有界滞后的契约 {.smaller}
+
+* 复制滞后：`staleness = leader_ts - follower_ts`
+* **准入条件**：`staleness ≤ bound`（如 5s/2 versions）
+* 读取到的是**历史稳定视图**，不保证最新
+* 典型用途：信息流、报表、地理就近读、热点卸载
+
+```{mermaid}
+flowchart LR
+  L["Leader ts=120"] -->|异步复制| F1["Follower ts=118"]
+  L -->|异步复制| F2["Follower ts=120"]
+  U[查询] --> Gate{"staleness ≤ bound?"}
+  Gate -->|Yes| F1
+  Gate -->|No → 切到 leader/等待| L
+```
+
+
+## 一致读的三种用户感知语义
+
+* **Monotonic Reads（单调读）**：同一会话**不倒退**
+* **Read-Your-Writes（读己之写）**：用户写入后能读到自己的新状态
+* **Writes-Follow-Reads（读后写）**：后续写**至少**基于刚读到的状态
+
+::: callout-tip
+**工程实现**：会话粘滞 + 版本/时间戳随请求回传（`min_seen_ts`）+ 路由决策
+:::
+
+
+## 选型决策 {.smaller}
+
+```{mermaid}
+flowchart TD
+  A[是否必须读到最新?] -->|是| LDR["走 Leader / 强隔离"]
+  A -->|否| B{"是否对“旧数秒”可接受?"}
+  B -->|是| FLR["走 Follower Read(设置 bound)"]
+  B -->|否| C{是否可接受一致快照?}
+  C -->|是| SSP["走 Snapshot Read(ts_read)"]
+  C -->|否| LDR
+```
+
+::: callout-tip
+Follower Read + `ts_read` 限制（保证不早于某版本）
+:::
+
+
+## 场景策略示例 {.smaller}
+
+| 场景    | 一致性偏好   | 推荐策略                            | 备注       |
+| ----- | ------- | ------------------------------- | -------- |
+| 交易明细页 | 最新、强一致  | Leader + Serializable/SI + 物化冲突 | 避免写偏差    |
+| 用户时间线 | 可旧 3–5s | Follower Read (bound=5s)        | 吞吐/就近    |
+| 月报聚合  | 可旧分钟级   | Snapshot Read(`AS OF`) + 部分聚合   | 成本最低     |
+| 搜索建议  | 可旧且近实时  | Follower 或缓存                    | 读 QPS 极高 |
+| 审计/回放 | 历史点视图   | Snapshot Read(`AS OF t`)        | 只读链路     |
+
+
+## 延迟与吞吐
+
+* 总延迟 ≈ **(网络 + 复制滞后裁剪) + 执行**
+* **Follower Read**：减少跨机房/leader 压力 → **更稳的 p95**
+* **Snapshot Read**：多数为本地扫描与聚合 → **吞吐友好**
+* 监控指标：`staleness_histogram`、`follower_accept_rate`、`fallback_to_leader_count`
+
+
+## 等待/降级策略
+
+* **等待窗口**：`wait_until follower_ts ≥ ts_read - grace`
+* **超时降级**：
+
+  * 方案 A：切换**leader**（牺牲就近性保一致）
+  * 方案 B：**放宽 `ts_read`**（牺牲一致性保时延，须对外声明）
+* **缓存回退**：读缓存/上次一致结果 + 提示“数据刷新中”
+
+
+## 工程清单
+
+1. **请求携带/返回版本戳**（`client_seen_ts`），支持单调读/读己之写
+2. **Follower gate**：中心化或边缘化的**滞后判定**与**灰度阈值**
+3. **读策略可观测**：统计 leader/follower 命中率、降级次数、等待时间
+4. **错配保护**：当非确定性函数（UDF）出现时，**禁用下推**保证视图一致
+
+
+## 常见陷阱与修复
+
+* **把读副本当强一致** → **设定 bound + 会话粘滞 + 明确契约**
+* **跨分片快照不一致** → 以 **TSO/HLC** 分配 `ts_read`，不足则**等待/回退**
+* **读到旧缓存** → 缓存携带版本戳，命中时校验 `cache_ts ≥ min_seen_ts`
+
+
+## 小测
+
+**单选**：想确保“读己之写”，首先应做？
+
+A. 边缘节点缓存 
+
+B. 会话粘滞到 leader 
+
+C. 调大 follower bound 
+
+D. 只用 SI
+
+
+# 时间旅行与状态重建
+
+## 时间旅行查询（Time Travel）
+
+* “回到过去”的只读视图：`SELECT ... AS OF TIMESTAMP t`
+* 用途：**审计/调试/回放**，数据出错后的**点时间恢复**
+* 系统支持不一：有的内建系统版本表（temporal table），通用做法是**版本列 + 有效区间（valid_from/to）**
+
+## 两种常见做法
+
+* **版本列**：`(valid_from, valid_to)` 或版本链（MVCC） → `AS OF t` 读
+* **重做回放**：以检查点为基，重做 WAL 到目标 `t`，得到**只读影子库**，再**校验/对比/导出**
+
+## 状态重建
+
+* 基于 WAL/Event Log：**从起点或检查点**重做到目标 `t`
+* **再现**当时状态或**增量合并**到线上库
+* 需注意**外部副作用**（二次支付、二次发信）在回放中屏蔽或模拟
+
+## 概念 SQL
+
+```sql
+-- 版本列（若无系统版表支持）
+SELECT val FROM kv
+WHERE key='a'
+  AND valid_from <= '2025-10-10 12:00:00'
+  AND (valid_to   >  '2025-10-10 12:00:00' OR valid_to IS NULL)
+LIMIT 1;
+```
+
+## 代码演示
+
+设计目标：WAL + 检查点 + MVCC KV
+
+* `put/delete` 写 WAL → 提交 → 内存可见
+* `checkpoint()` 将最新稳定状态刷成快照（文件）
+* `recover()` 从快照起点 **redo** WAL，未提交的 **undo**
+* `get(k, as_of_ts=None)` 读取 MVCC 版本；`follower_read` 有界滞后
+
+> 说明：这是**教学原型**，省略页缓存、crc、崩溃中途原子性等工程细节。
+
+# 本讲总结
+
+## 工程清单
+
+* **WAL** 必须**先落盘**再宣称提交，日志要有 **LSN/校验**
+* **检查点**记录**脏页表/活跃事务**（工业实现），避免“回滚风暴”
+* **恢复**要**幂等**：重复重放不出错
+* **MVCC** 写路径：提交校验 & 清理过旧版本（GC）
+* **Follower Read** 标明**一致性契约**（如 5s 旧），监控**复制延迟**
+* **时间旅行** 注意**外部副作用**在回放时处理（幂等/屏蔽）
+
+## 反模式
+
+* 读副本当“强一致”用；不设滞后界限
+* 只做 WAL、不做检查点，恢复变“马拉松”
+* MVCC 版本无限增长，不做 TTL/GC
+* 回放时误触发支付/消息等真实副作用
+
+
+## 总结
+
+* **WAL + Checkpoint** 让系统“**可补、可快启动**”
+* **MVCC 快照**给读者稳定视图，**Follower Read** 用“有界旧”换吞吐
+* **时间旅行/状态重建**服务审计与纠错，是现代数据库**可观测与可恢复**的重要基建
+
+## 下节预告
+
+* **验证与可靠性**：如何证明系统是正确的？

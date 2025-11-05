@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<script src="slide06_files/libs/clipboard/clipboard.min.js"></script>
+<script src="slide06_files/libs/quarto-html/tabby.min.js"></script>
+<script src="slide06_files/libs/quarto-html/popper.min.js"></script>
+<script src="slide06_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="slide06_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="slide06_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="slide06_files/libs/quarto-html/quarto-syntax-highlighting-ea385d0e468b0dd5ea5bf0780b1290d9.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.33">
+
+  <meta name="author" content="叶鸿">
+  <meta name="dcterms.date" content="2025-10-22">
+  <title>分布式数据库开发</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="slide06_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="slide06_files/libs/revealjs/dist/reveal.css">
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="slide06_files/libs/revealjs/dist/theme/quarto-f563837468303362081e247dddd440d0.css">
+  <link href="slide06_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="slide06_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="slide06_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="slide06_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="slide06_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="slide06_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <script src="slide06_files/libs/quarto-diagram/mermaid-postprocess-shim.js"></script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">分布式数据库开发</h1>
+  <p class="subtitle">第5讲：分布式查询</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+叶鸿 
+</div>
+</div>
+</div>
+
+  <p class="date">2025-10-22</p>
+</section>
+<section id="本讲要回答什么" class="slide level2">
+<h2>本讲要回答什么？</h2>
+<ul>
+<li><strong>目标</strong>：在分布式环境中<strong>高效</strong>执行查询<br>
+</li>
+<li><strong>策略</strong>：分布式 <strong>JOIN</strong>（本地化/广播/重分区）、<strong>谓词/投影下推</strong>、<strong>部分聚合</strong><br>
+</li>
+<li><strong>计划</strong>：用<strong>简易代价模型</strong>做策略选择<br>
+</li>
+<li><strong>实现</strong>：动手写一个<strong>分布式查询器</strong></li>
+<li><strong>本质</strong>：<strong>移动计算而非数据</strong></li>
+</ul>
+</section>
+<section id="与上几讲的衔接" class="slide level2">
+<h2>与上几讲的衔接</h2>
+<ul>
+<li>已经学过<strong>分区与分片</strong>（Range/Hash/复合）、热点与再均衡<br>
+</li>
+<li>这次从<strong>查询执行</strong>视角：
+<ul>
+<li>分片键对齐 → 本地化 JOIN</li>
+<li>键不对齐/大小悬殊 → 广播或重分区</li>
+<li>选择性高 → 谓词下推能“瘦身”</li>
+</ul></li>
+</ul>
+</section>
+<section>
+<section id="系统模型与算子" class="title-slide slide level1 center">
+<h1>系统模型与算子</h1>
+
+</section>
+<section id="最小系统模型" class="slide level2">
+<h2>（最小）系统模型</h2>
+<ul>
+<li><strong>Coordinator（协调者）</strong>：解析 SQL、生成计划、下发子任务、汇总结果<br>
+</li>
+<li><strong>Executors（执行者）</strong>：每个节点持有<strong>若干分片</strong>（Region/Tablet），执行本地算子<br>
+</li>
+<li><strong>数据放置</strong>：Hash/Range 分片，副本若干；只读演示可忽略副本一致性</li>
+</ul>
+</section>
+<section id="系统模型图示" class="slide level2">
+<h2>系统模型图示</h2>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 918.65625 387.16522216796875" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-1" height="480">
+<style>#mermaid-figure-1{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-1 .error-icon{fill:#552222;}#mermaid-figure-1 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-1 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-1 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-1 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-1 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-1 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-1 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-1 .marker.cross{stroke:#333333;}#mermaid-figure-1 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-1 p{margin:0;}#mermaid-figure-1 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-1 .cluster-label text{fill:#333;}#mermaid-figure-1 .cluster-label span{color:#333;}#mermaid-figure-1 .cluster-label span p{background-color:transparent;}#mermaid-figure-1 .label text,#mermaid-figure-1 span{fill:#333;color:#333;}#mermaid-figure-1 .node rect,#mermaid-figure-1 .node circle,#mermaid-figure-1 .node ellipse,#mermaid-figure-1 .node polygon,#mermaid-figure-1 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-1 .rough-node .label text,#mermaid-figure-1 .node .label text{text-anchor:middle;}#mermaid-figure-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-1 .node .label{text-align:center;}#mermaid-figure-1 .node.clickable{cursor:pointer;}#mermaid-figure-1 .arrowheadPath{fill:#333333;}#mermaid-figure-1 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-1 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-1 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-1 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-1 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-1 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-1 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-1 .cluster text{fill:#333;}#mermaid-figure-1 .cluster span{color:#333;}#mermaid-figure-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-1 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238306889_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238306889_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238306889_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238306889_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1761238306889_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1761238306889_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"><g data-look="classic" id="ShardC" class="cluster"><rect height="175.6497802734375" width="288.96875" y="8" x="621.6875" style=""></rect><g transform="translate(745.3828125, 8)" class="cluster-label"><foreignobject height="24" width="41.578125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+节点C
+</p>
+</span>
+</div>
+</foreignobject></g></g><g data-look="classic" id="ShardB" class="cluster"><rect height="175.51546478271484" width="288.96875" y="203.6497802734375" x="621.6875" style=""></rect><g transform="translate(745.640625, 203.6497802734375)" class="cluster-label"><foreignobject height="24" width="41.0625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+节点B
+</p>
+</span>
+</div>
+</foreignobject></g></g><g data-look="classic" id="ShardA" class="cluster"><rect height="170.30661010742188" width="368.953125" y="121.62534141540527" x="8" style=""></rect><g transform="translate(171.7578125, 121.62534141540527)" class="cluster-label"><foreignobject height="24" width="41.4375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+节点A
+</p>
+</span>
+</div>
+</foreignobject></g></g></g><g class="edgePaths"><path marker-end="url(#mermaid-1761238306889_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SA1_aF_0" d="M97.828,206.97L108.672,203.522C119.516,200.073,141.203,193.176,157.469,189.727C173.734,186.279,184.578,186.279,194.755,186.279C204.932,186.279,214.443,186.279,219.198,186.279L223.953,186.279"></path><path marker-end="url(#mermaid-1761238306889_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SB1_bF_1" d="M711.398,270.908L715.608,270.908C719.818,270.908,728.237,270.908,734.53,271.713C740.823,272.518,744.99,274.129,748.534,275.499C752.079,276.869,755.002,277.999,756.464,278.564L757.925,279.129"></path><path marker-end="url(#mermaid-1761238306889_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SC1_cF_2" d="M711.656,75.325L715.823,75.325C719.99,75.325,728.323,75.325,734.573,76.131C740.823,76.937,744.99,78.549,748.535,79.921C752.079,81.292,755.003,82.424,756.464,82.989L757.926,83.555"></path><path marker-end="url(#mermaid-1761238306889_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_C_SA1_3" d="M426.953,240.319L422.786,241.646C418.62,242.972,410.286,245.625,401.953,246.952C393.62,248.279,385.286,248.279,366.62,248.279C347.953,248.279,318.953,248.279,283.276,248.279C247.599,248.279,205.245,248.279,178.646,246.554C152.047,244.83,141.203,241.381,130.995,238.135C120.786,234.888,111.213,231.844,106.427,230.322L101.64,228.799"></path><path marker-end="url(#mermaid-1761238306889_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_C_SB1_4" d="M548.341,244.279L556.399,248.717C564.456,253.155,580.572,262.031,592.796,266.469C605.021,270.908,613.354,270.908,619.626,270.908C625.897,270.908,630.107,270.908,633.65,270.908C637.193,270.908,640.069,270.908,641.507,270.908L642.945,270.908"></path><path marker-end="url(#mermaid-1761238306889_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_C_SC1_5" d="M517.84,190.279L530.981,171.12C544.122,151.961,570.405,113.643,587.713,94.484C605.021,75.325,613.354,75.325,619.604,75.325C625.854,75.325,630.021,75.325,633.521,75.325C637.021,75.325,639.854,75.325,641.271,75.325L642.688,75.325"></path><path marker-end="url(#mermaid-1761238306889_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_aF_C_6" d="M351.953,186.279L356.12,186.279C360.286,186.279,368.62,186.279,376.953,186.279C385.286,186.279,393.62,186.279,399.87,186.942C406.12,187.605,410.286,188.932,413.818,190.056C417.349,191.181,420.245,192.103,421.694,192.564L423.142,193.025"></path><path marker-end="url(#mermaid-1761238306889_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_bF_C_7" d="M761.656,328.502L757.49,330.112C753.323,331.723,744.99,334.944,731.242,336.555C717.495,338.165,698.333,338.165,679.172,338.165C660.01,338.165,640.849,338.165,627.102,338.165C613.354,338.165,605.021,338.165,594.552,330.341C584.084,322.517,571.481,306.87,559.296,291.741C547.11,276.613,535.343,262.003,529.46,254.699L523.576,247.394"></path><path marker-end="url(#mermaid-1761238306889_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_cF_C_8" d="M761.656,132.977L757.49,134.589C753.323,136.201,744.99,139.425,731.242,141.038C717.495,142.65,698.333,142.65,679.172,142.65C660.01,142.65,640.849,142.65,627.102,142.65C613.354,142.65,605.021,142.65,595.676,146.619C586.331,150.588,575.974,158.526,566.146,166.059C556.319,173.591,547.02,180.718,542.371,184.282L537.722,187.845"></path></g><g class="edgeLabels"><g transform="translate(162.890625, 186.2786464691162)" class="edgeLabel"><g transform="translate(-40.0625, -12)" class="label"><foreignobject height="24" width="80.125">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+Scan/Filter
+</p>
+</span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(65.4140625, 217.2786464691162)" id="flowchart-SA1-0" class="node default"><path transform="translate(-32.4140625, -32.30660959749773)" style="" class="basic label-container" d="M0,8.537739731665157 a32.4140625,8.537739731665157 0,0,0 64.828125,0 a32.4140625,8.537739731665157 0,0,0 -64.828125,0 l0,47.537739731665155 a32.4140625,8.537739731665157 0,0,0 64.828125,0 l0,-47.537739731665155"></path><g transform="translate(-24.9140625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="49.828125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+分片A1
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(289.953125, 186.2786464691162)" id="flowchart-aF-1" class="node default"><rect height="54" width="124" y="-27" x="-62" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-32, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="64">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+局部结果
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(679.171875, 270.9075126647949)" id="flowchart-SB1-2" class="node default"><path transform="translate(-32.2265625, -32.25773195876289)" style="" class="basic label-container" d="M0,8.505154639175258 a32.2265625,8.505154639175258 0,0,0 64.453125,0 a32.2265625,8.505154639175258 0,0,0 -64.453125,0 l0,47.50515463917526 a32.2265625,8.505154639175258 0,0,0 64.453125,0 l0,-47.50515463917526"></path><g transform="translate(-24.7265625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="49.453125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+分片B1
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(823.65625, 304.53637886047363)" id="flowchart-bF-3" class="node default"><rect height="54" width="124" y="-27" x="-62" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-32, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="64">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+局部结果
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(679.171875, 75.32489013671875)" id="flowchart-SC1-4" class="node default"><path transform="translate(-32.484375, -32.32488896200033)" style="" class="basic label-container" d="M0,8.549925974666886 a32.484375,8.549925974666886 0,0,0 64.96875,0 a32.484375,8.549925974666886 0,0,0 -64.96875,0 l0,47.549925974666884 a32.484375,8.549925974666886 0,0,0 64.96875,0 l0,-47.549925974666884"></path><g transform="translate(-24.984375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="49.96875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+分片C1
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(823.65625, 108.98733520507812)" id="flowchart-cF-5" class="node default"><rect height="54" width="124" y="-27" x="-62" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-32, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="64">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+局部结果
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(499.3203125, 217.2786464691162)" id="flowchart-C-6" class="node default"><rect height="54" width="144.734375" y="-27" x="-72.3671875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-42.3671875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="84.734375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Coordinator
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="用到的分布式算子" class="slide level2">
+<h2>用到的分布式算子</h2>
+<ul>
+<li><strong>Scan(Filter, Project) 下推</strong>：只拉需要的行与列</li>
+<li><strong>Broadcast</strong>：把“小表/中间结果”复制到所有相关分片</li>
+<li><strong>Repartition(Exchange)</strong>：按键哈希重分区，便于等值 JOIN/聚合</li>
+<li><strong>LocalAggregate / PartialAggregate</strong> → <strong>GlobalAggregate</strong></li>
+<li><strong>Gather</strong>：把分布式结果拉回协调者（或流式输出）</li>
+</ul>
+</section></section>
+<section>
+<section id="分布式-join-的三条路" class="title-slide slide level1 center">
+<h1>分布式 JOIN 的三条路</h1>
+
+</section>
+<section id="本地化-join" class="slide level2 smaller">
+<h2>本地化 JOIN</h2>
+<ul>
+<li>Co-located / Partition-wise</li>
+<li><strong>条件</strong>：两表按<strong>同一键与边界</strong>分片（或可映射对齐）</li>
+<li><strong>代价</strong>：最低，无需网络重分发</li>
+<li><strong>策略</strong>：各分片<strong>本地执行</strong> JOIN，再汇总</li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 539.703125 382" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-5" height="480">
+<style>#mermaid-figure-5{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-5 .error-icon{fill:#552222;}#mermaid-figure-5 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-5 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-5 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-5 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-5 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-5 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-5 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-5 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-5 .marker.cross{stroke:#333333;}#mermaid-figure-5 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-5 p{margin:0;}#mermaid-figure-5 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-5 .cluster-label text{fill:#333;}#mermaid-figure-5 .cluster-label span{color:#333;}#mermaid-figure-5 .cluster-label span p{background-color:transparent;}#mermaid-figure-5 .label text,#mermaid-figure-5 span{fill:#333;color:#333;}#mermaid-figure-5 .node rect,#mermaid-figure-5 .node circle,#mermaid-figure-5 .node ellipse,#mermaid-figure-5 .node polygon,#mermaid-figure-5 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-5 .rough-node .label text,#mermaid-figure-5 .node .label text{text-anchor:middle;}#mermaid-figure-5 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-5 .node .label{text-align:center;}#mermaid-figure-5 .node.clickable{cursor:pointer;}#mermaid-figure-5 .arrowheadPath{fill:#333333;}#mermaid-figure-5 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-5 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-5 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-5 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-5 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-5 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-5 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-5 .cluster text{fill:#333;}#mermaid-figure-5 .cluster span{color:#333;}#mermaid-figure-5 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-5 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-5 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307490_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307490_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307490_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307490_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1761238307490_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1761238307490_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid-1761238307490_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A1_J1_0" d="M190.359,35L194.526,35C198.693,35,207.026,35,214.84,37.083C222.654,39.167,229.949,43.333,236.665,47.169C243.381,51.005,249.518,54.511,252.586,56.263L255.655,58.016"></path><path marker-end="url(#mermaid-1761238307490_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B1_J1_1" d="M190.172,139L194.37,139C198.568,139,206.964,139,214.809,136.917C222.654,134.833,229.949,130.667,236.665,126.831C243.381,122.995,249.518,119.489,252.586,117.737L255.655,115.984"></path><path marker-end="url(#mermaid-1761238307490_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A2_J2_2" d="M190.297,243L194.474,243C198.651,243,207.005,243,214.83,245.083C222.654,247.167,229.949,251.333,236.665,255.169C243.381,259.005,249.518,262.511,252.586,264.263L255.655,266.016"></path><path marker-end="url(#mermaid-1761238307490_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B2_J2_3" d="M190.109,347L194.318,347C198.526,347,206.943,347,214.798,344.917C222.654,342.833,229.949,338.667,236.665,334.831C243.381,330.995,249.518,327.489,252.586,325.737L255.655,323.984"></path><path marker-end="url(#mermaid-1761238307490_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_J1_G_4" d="M372.438,87L376.604,87C380.771,87,389.104,87,398.184,93.417C407.264,99.833,417.09,112.667,426.512,124.971C435.933,137.275,444.949,149.049,449.457,154.937L453.965,160.824"></path><path marker-end="url(#mermaid-1761238307490_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_J2_G_5" d="M372.438,295L376.604,295C380.771,295,389.104,295,398.184,288.583C407.264,282.167,417.09,269.333,426.512,257.029C435.933,244.725,444.949,232.951,449.457,227.063L453.965,221.176"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(99.1796875, 35)" id="flowchart-A1-0" class="node default"><rect height="54" width="182.359375" y="-27" x="-91.1796875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-61.1796875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="122.359375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+A表@Shard1(k=x)
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(306.3984375, 87)" id="flowchart-J1-1" class="node default"><rect height="54" width="132.078125" y="-27" x="-66.0390625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-36.0390625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="72.078125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Local Join
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(99.1796875, 139)" id="flowchart-B1-2" class="node default"><rect height="54" width="181.984375" y="-27" x="-90.9921875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-60.9921875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="121.984375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+B表@Shard1(k=x)
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(99.1796875, 243)" id="flowchart-A2-4" class="node default"><rect height="54" width="182.234375" y="-27" x="-91.1171875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-61.1171875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="122.234375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+A表@Shard2(k=y)
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(306.3984375, 295)" id="flowchart-J2-5" class="node default"><rect height="54" width="132.078125" y="-27" x="-66.0390625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-36.0390625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="72.078125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Local Join
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(99.1796875, 347)" id="flowchart-B2-6" class="node default"><rect height="54" width="181.859375" y="-27" x="-90.9296875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-60.9296875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="121.859375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+B表@Shard2(k=y)
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(477.0703125, 191)" id="flowchart-G-9" class="node default"><rect height="54" width="109.265625" y="-27" x="-54.6328125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-24.6328125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="49.265625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Gather
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="广播-join" class="slide level2 smaller">
+<h2>2) 广播 JOIN</h2>
+<ul>
+<li>Broadcast Join</li>
+<li><strong>条件</strong>：一大一小；<strong>小表可复制</strong></li>
+<li><strong>做法</strong>：把“小表”广播到每个持有“大表分片”的节点，再本地 JOIN</li>
+<li><strong>代价</strong>：广播网络费用一次；执行期<strong>零重分区</strong></li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 709.765625 382" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-4" height="480">
+<style>#mermaid-figure-4{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-4 .error-icon{fill:#552222;}#mermaid-figure-4 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-4 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-4 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-4 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-4 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-4 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-4 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-4 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-4 .marker.cross{stroke:#333333;}#mermaid-figure-4 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-4 p{margin:0;}#mermaid-figure-4 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-4 .cluster-label text{fill:#333;}#mermaid-figure-4 .cluster-label span{color:#333;}#mermaid-figure-4 .cluster-label span p{background-color:transparent;}#mermaid-figure-4 .label text,#mermaid-figure-4 span{fill:#333;color:#333;}#mermaid-figure-4 .node rect,#mermaid-figure-4 .node circle,#mermaid-figure-4 .node ellipse,#mermaid-figure-4 .node polygon,#mermaid-figure-4 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-4 .rough-node .label text,#mermaid-figure-4 .node .label text{text-anchor:middle;}#mermaid-figure-4 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-4 .node .label{text-align:center;}#mermaid-figure-4 .node.clickable{cursor:pointer;}#mermaid-figure-4 .arrowheadPath{fill:#333333;}#mermaid-figure-4 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-4 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-4 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-4 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-4 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-4 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-4 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-4 .cluster text{fill:#333;}#mermaid-figure-4 .cluster span{color:#333;}#mermaid-figure-4 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-4 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-4 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307350_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307350_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307350_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307350_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1761238307350_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1761238307350_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid-1761238307350_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_Small_N1_0" d="M86.413,216L99.989,203.167C113.565,190.333,140.716,164.667,161.546,151.833C182.376,139,196.885,139,210.728,139C224.57,139,237.746,139,244.334,139L250.922,139"></path><path marker-end="url(#mermaid-1761238307350_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_Small_N2_1" d="M86.413,270L99.989,282.833C113.565,295.667,140.716,321.333,161.546,334.167C182.376,347,196.885,347,210.728,347C224.57,347,237.746,347,244.334,347L250.922,347"></path><path marker-end="url(#mermaid-1761238307350_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_Big1_J1_2" d="M360.422,35L364.589,35C368.755,35,377.089,35,384.903,37.083C392.717,39.167,400.011,43.333,406.727,47.169C413.443,51.005,419.58,54.511,422.649,56.263L425.717,58.016"></path><path marker-end="url(#mermaid-1761238307350_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_Big2_J2_3" d="M360.422,243L364.589,243C368.755,243,377.089,243,384.903,245.083C392.717,247.167,400.011,251.333,406.727,255.169C413.443,259.005,419.58,262.511,422.649,264.263L425.717,266.016"></path><path marker-end="url(#mermaid-1761238307350_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_N1_J1_4" d="M333.531,139L342.18,139C350.828,139,368.125,139,380.421,136.917C392.717,134.833,400.011,130.667,406.727,126.831C413.443,122.995,419.58,119.489,422.649,117.737L425.717,115.984"></path><path marker-end="url(#mermaid-1761238307350_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_N2_J2_5" d="M333.531,347L342.18,347C350.828,347,368.125,347,380.421,344.917C392.717,342.833,400.011,338.667,406.727,334.831C413.443,330.995,419.58,327.489,422.649,325.737L425.717,323.984"></path><path marker-end="url(#mermaid-1761238307350_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_J1_G_6" d="M542.5,87L546.667,87C550.833,87,559.167,87,568.247,93.417C577.326,99.833,587.153,112.667,596.574,124.971C605.995,137.275,615.011,149.049,619.519,154.937L624.027,160.824"></path><path marker-end="url(#mermaid-1761238307350_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_J2_G_7" d="M542.5,295L546.667,295C550.833,295,559.167,295,568.247,288.583C577.326,282.167,587.153,269.333,596.574,257.029C605.995,244.725,615.011,232.951,619.519,227.063L624.027,221.176"></path></g><g class="edgeLabels"><g transform="translate(167.8671875, 139)" class="edgeLabel"><g transform="translate(-35.1640625, -12)" class="label"><foreignobject height="24" width="70.328125">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+Broadcast
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(167.8671875, 347)" class="edgeLabel"><g transform="translate(-35.1640625, -12)" class="label"><foreignobject height="24" width="70.328125">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+Broadcast
+</p>
+</span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(57.8515625, 243)" id="flowchart-Small-0" class="node default"><rect height="54" width="99.703125" y="-27" x="-49.8515625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-19.8515625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="39.703125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+小表S
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(294.2265625, 139)" id="flowchart-N1-1" class="node default"><rect height="54" width="78.609375" y="-27" x="-39.3046875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-9.3046875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="18.609375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+N1
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(294.2265625, 347)" id="flowchart-N2-3" class="node default"><rect height="54" width="78.609375" y="-27" x="-39.3046875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-9.3046875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="18.609375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+N2
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(294.2265625, 35)" id="flowchart-Big1-4" class="node default"><rect height="54" width="132.390625" y="-27" x="-66.1953125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-36.1953125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="72.390625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+大表分片1
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(476.4609375, 87)" id="flowchart-J1-5" class="node default"><rect height="54" width="132.078125" y="-27" x="-66.0390625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-36.0390625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="72.078125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Local Join
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(294.2265625, 243)" id="flowchart-Big2-6" class="node default"><rect height="54" width="132.390625" y="-27" x="-66.1953125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-36.1953125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="72.390625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+大表分片2
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(476.4609375, 295)" id="flowchart-J2-7" class="node default"><rect height="54" width="132.078125" y="-27" x="-66.0390625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-36.0390625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="72.078125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Local Join
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(647.1328125, 191)" id="flowchart-G-13" class="node default"><rect height="54" width="109.265625" y="-27" x="-54.6328125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-24.6328125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="49.265625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Gather
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="重分区-join" class="slide level2 smaller">
+<h2>重分区 JOIN</h2>
+<ul>
+<li>Repartition / Shuffle Join</li>
+<li><strong>条件</strong>：两表都不小且<strong>分片键不对齐</strong></li>
+<li><strong>做法</strong>：按 JOIN 键对两边<strong>同时重分区</strong>，相同键路由到同一目标分区</li>
+<li><strong>代价</strong>：双向网络<strong>最重</strong>；但<strong>通用</strong></li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 640.5625 211.537109375" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-3" height="480">
+<style>#mermaid-figure-3{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-3 .error-icon{fill:#552222;}#mermaid-figure-3 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-3 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-3 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-3 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-3 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-3 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-3 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-3 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-3 .marker.cross{stroke:#333333;}#mermaid-figure-3 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-3 p{margin:0;}#mermaid-figure-3 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-3 .cluster-label text{fill:#333;}#mermaid-figure-3 .cluster-label span{color:#333;}#mermaid-figure-3 .cluster-label span p{background-color:transparent;}#mermaid-figure-3 .label text,#mermaid-figure-3 span{fill:#333;color:#333;}#mermaid-figure-3 .node rect,#mermaid-figure-3 .node circle,#mermaid-figure-3 .node ellipse,#mermaid-figure-3 .node polygon,#mermaid-figure-3 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-3 .rough-node .label text,#mermaid-figure-3 .node .label text{text-anchor:middle;}#mermaid-figure-3 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-3 .node .label{text-align:center;}#mermaid-figure-3 .node.clickable{cursor:pointer;}#mermaid-figure-3 .arrowheadPath{fill:#333333;}#mermaid-figure-3 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-3 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-3 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-3 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-3 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-3 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-3 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-3 .cluster text{fill:#333;}#mermaid-figure-3 .cluster span{color:#333;}#mermaid-figure-3 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-3 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-3 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307205_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307205_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307205_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307205_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1761238307205_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1761238307205_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid-1761238307205_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_EX1_0" d="M93.438,45L102.098,45C110.758,45,128.078,45,141.089,45C154.1,45,162.802,45,170.837,45C178.872,45,186.241,45,189.925,45L193.609,45"></path><path marker-end="url(#mermaid-1761238307205_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_EX2_1" d="M93.25,166.537L101.941,166.537C110.633,166.537,128.016,166.537,141.037,166.537C154.059,166.537,162.719,166.537,170.712,166.537C178.706,166.537,186.033,166.537,189.696,166.537L193.359,166.537"></path><path marker-end="url(#mermaid-1761238307205_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_EX1_J1_2" d="M293.141,31.916L297.349,30.764C301.557,29.611,309.974,27.305,316.266,26.384C322.557,25.463,326.724,25.926,330.228,26.316C333.732,26.705,336.574,27.021,337.994,27.179L339.415,27.337"></path><path marker-end="url(#mermaid-1761238307205_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_EX2_J1_3" d="M282.304,134.664L288.319,128.182C294.333,121.699,306.362,108.734,316.542,99.437C326.722,90.14,335.053,84.512,342.831,79.257C350.61,74.003,357.836,69.121,361.449,66.68L365.062,64.239"></path><path marker-end="url(#mermaid-1761238307205_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_EX1_J2_4" d="M282.254,76.797L288.277,83.292C294.3,89.788,306.345,102.778,316.533,112.087C326.722,121.397,335.053,127.025,342.831,132.28C350.61,137.535,357.836,142.416,361.449,144.857L365.062,147.298"></path><path marker-end="url(#mermaid-1761238307205_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_EX2_J2_5" d="M293.391,179.689L297.557,180.831C301.724,181.972,310.057,184.254,316.307,185.164C322.557,186.074,326.724,185.611,330.228,185.221C333.732,184.832,336.574,184.516,337.994,184.358L339.415,184.2"></path><path marker-end="url(#mermaid-1761238307205_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_J1_G_6" d="M473.297,35L477.464,35C481.63,35,489.964,35,498.234,38.647C506.505,42.295,514.714,49.59,522.424,56.441C530.134,63.293,537.346,69.702,540.952,72.907L544.558,76.111"></path><path marker-end="url(#mermaid-1761238307205_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_J2_G_7" d="M473.297,176.537L477.464,176.537C481.63,176.537,489.964,176.537,498.234,172.89C506.505,169.242,514.714,161.948,522.424,155.096C530.134,148.244,537.346,141.835,540.952,138.63L544.558,135.426"></path></g><g class="edgeLabels"><g transform="translate(145.3984375, 45)" class="edgeLabel"><g transform="translate(-26.9609375, -12)" class="label"><foreignobject height="24" width="53.921875">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+Hash(k)
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(145.3984375, 166.53710174560547)" class="edgeLabel"><g transform="translate(-26.9609375, -12)" class="label"><foreignobject height="24" width="53.921875">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+Hash(k)
+</p>
+</span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(50.71875, 45)" id="flowchart-A-0" class="node default"><rect height="54" width="85.4375" y="-27" x="-42.71875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-12.71875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="25.4375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+A表
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(245.375, 45)" id="flowchart-EX1-1" class="node default"><path transform="translate(-47.765625, -35.744508998157855)" style="" class="basic label-container" d="M0,10.829672665438572 a47.765625,10.829672665438572 0,0,0 95.53125,0 a47.765625,10.829672665438572 0,0,0 -95.53125,0 l0,49.82967266543857 a47.765625,10.829672665438572 0,0,0 95.53125,0 l0,-49.82967266543857"></path><g transform="translate(-40.265625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="80.53125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Exchange A
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(50.71875, 166.53710174560547)" id="flowchart-B-2" class="node default"><rect height="54" width="85.0625" y="-27" x="-42.53125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-12.53125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="25.0625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+B表
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(245.375, 166.53710174560547)" id="flowchart-EX2-3" class="node default"><path transform="translate(-48.015625, -35.79259154531316)" style="" class="basic label-container" d="M0,10.861727696875441 a48.015625,10.861727696875441 0,0,0 96.03125,0 a48.015625,10.861727696875441 0,0,0 -96.03125,0 l0,49.86172769687544 a48.015625,10.861727696875441 0,0,0 96.03125,0 l0,-49.86172769687544"></path><g transform="translate(-40.515625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="81.03125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Exchange B
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(408.34375, 35)" id="flowchart-J1-5" class="node default"><rect height="54" width="129.90625" y="-27" x="-64.953125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-34.953125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="69.90625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Join分区1
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(408.34375, 176.53710174560547)" id="flowchart-J2-9" class="node default"><rect height="54" width="129.90625" y="-27" x="-64.953125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-34.953125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="69.90625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Join分区2
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(577.9296875, 105.76855087280273)" id="flowchart-G-13" class="node default"><rect height="54" width="109.265625" y="-27" x="-54.6328125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-24.6328125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="49.265625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Gather
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section></section>
+<section>
+<section id="优化方法" class="title-slide slide level1 center">
+<h1>优化方法</h1>
+
+</section>
+<section id="谓词-投影下推" class="slide level2">
+<h2>谓词 &amp; 投影下推</h2>
+<ul>
+<li><strong>目标</strong>：尽量在<strong>本地分片</strong>就裁剪行与列，以减少网络</li>
+<li><strong>注意</strong>：非确定性/UDF 需谨慎，可能阻碍重写与下推</li>
+<li><strong>示例</strong>：</li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource sql number-lines code-with-copy"><code class="sourceCode sql"><span id="cb1-1"><a href=""></a><span class="co">-- 好：可下推的范围/等值谓词</span></span>
+<span id="cb1-2"><a href=""></a><span class="kw">SELECT</span> user_id, amount</span>
+<span id="cb1-3"><a href=""></a><span class="kw">FROM</span> orders</span>
+<span id="cb1-4"><a href=""></a><span class="kw">WHERE</span> tenant_id <span class="op">=</span> <span class="dv">42</span> <span class="kw">AND</span> order_date <span class="op">&gt;=</span> <span class="st">'2025-10-01'</span> <span class="kw">AND</span> order_date <span class="op">&lt;</span> <span class="st">'2025-11-01'</span>;</span>
+<span id="cb1-5"><a href=""></a></span>
+<span id="cb1-6"><a href=""></a><span class="co">-- 易阻塞下推：复杂函数/隐式类型转换</span></span>
+<span id="cb1-7"><a href=""></a><span class="kw">WHERE</span> date_trunc(<span class="st">'month'</span>, order_date) <span class="op">=</span> <span class="st">'2025-10-01'</span>:<span class="ch">:date</span></span></code><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="部分聚合" class="slide level2">
+<h2>部分聚合</h2>
+<ul>
+<li><strong>做法</strong>：各分片先做 <code>GROUP BY k, SUM(x)</code> 的<strong>局部聚合</strong>；协调者再做一次<strong>全局聚合</strong></li>
+<li><strong>收益</strong>：<strong>网络传输量≈分组数</strong>而不是原始行数</li>
+<li><strong>陷阱</strong>：<strong>非可结合函数</strong>（如 <code>MEDIAN</code>）需特殊处理或改写为近似方案</li>
+</ul>
+</section>
+<section id="代价模型" class="slide level2">
+<h2>代价模型</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource text number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a href=""></a>TotalCost = Σ(ScanCost_i + CPUCost_i) + NetCost</span>
+<span id="cb2-2"><a href=""></a>ScanCost  ≈ rows_scanned * row_width / disk_or_mem_bw</span>
+<span id="cb2-3"><a href=""></a>CPUCost   ≈ rows_processed * op_cost (filter/hash/compare)</span>
+<span id="cb2-4"><a href=""></a>NetCost   ≈ bytes_sent / net_bw  +  RTT_penalty * exchanges</span></code><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<ul>
+<li><strong>广播</strong>：若 <code>size(S) * #targets  &lt;&lt; size(repartition(A))+size(repartition(B))</code></li>
+<li><strong>本地化</strong>：若<strong>分片键对齐</strong>，或可重分到同键</li>
+<li><strong>重分区</strong>：默认兜底，注意<strong>并行度</strong>与<strong>倾斜</strong>（热键）</li>
+</ul>
+</section>
+<section id="选择性与行数估计" class="slide level2">
+<h2>选择性与行数估计</h2>
+<ul>
+<li>利用<strong>分区级统计</strong>：过滤前估计行数</li>
+<li>估计误差，做到<strong>自适应执行</strong>：溢出阈值触发<strong>策略切换</strong>（例如从广播改为重分区）</li>
+</ul>
+</section></section>
+<section>
+<section id="分布式查询器" class="title-slide slide level1 center">
+<h1>分布式查询器</h1>
+
+</section>
+<section id="功能目标" class="slide level2">
+<h2>功能目标</h2>
+<ul>
+<li><strong>扫描/过滤/投影</strong>：在分片本地执行</li>
+<li><strong>三种 JOIN 策略</strong>：本地化、广播、重分区（等值）</li>
+<li><strong>部分聚合</strong>：<code>GROUP BY k, SUM(x)</code></li>
+<li><strong>简易代价器</strong>：基于大小/选择性的规则选择</li>
+<li><strong>路由</strong>：Hash(<code>tenant_id</code>) → 3 个节点示例</li>
+</ul>
+</section>
+<section id="数据布局" class="slide level2">
+<h2>数据布局</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a><span class="co"># 逻辑：orders(tenant_id, user_id, amount, ts)</span></span>
+<span id="cb3-2"><a href=""></a><span class="co">#      users(tenant_id, user_id, tier)</span></span>
+<span id="cb3-3"><a href=""></a><span class="co"># 分片：hash(tenant_id) 到 A/B/C 三节点</span></span></code><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="协调者策略选择伪码" class="slide level2">
+<h2>协调者：策略选择伪码</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href=""></a><span class="kw">def</span> choose_join_strategy(stats_A, stats_B, join_key, small_threshold_mb<span class="op">=</span><span class="dv">50</span>):</span>
+<span id="cb4-2"><a href=""></a>    <span class="cf">if</span> colocated_by(join_key):          <span class="co"># 两表分片键一致且边界对齐</span></span>
+<span id="cb4-3"><a href=""></a>        <span class="cf">return</span> <span class="st">"LOCAL"</span></span>
+<span id="cb4-4"><a href=""></a>    <span class="cf">if</span> stats_B.size_mb <span class="op">&lt;=</span> small_threshold_mb:</span>
+<span id="cb4-5"><a href=""></a>        <span class="cf">return</span> <span class="st">"BROADCAST_B"</span></span>
+<span id="cb4-6"><a href=""></a>    <span class="cf">if</span> stats_A.size_mb <span class="op">&lt;=</span> small_threshold_mb:</span>
+<span id="cb4-7"><a href=""></a>        <span class="cf">return</span> <span class="st">"BROADCAST_A"</span></span>
+<span id="cb4-8"><a href=""></a>    <span class="cf">return</span> <span class="st">"REPARTITION"</span></span></code><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="执行节点本地算子伪码" class="slide level2">
+<h2>执行节点：本地算子伪码</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href=""></a><span class="kw">def</span> local_scan(table, pred, cols):</span>
+<span id="cb5-2"><a href=""></a>    <span class="co"># 返回过滤后的列裁剪数据块（列式或行式皆可）</span></span>
+<span id="cb5-3"><a href=""></a>    ...</span>
+<span id="cb5-4"><a href=""></a></span>
+<span id="cb5-5"><a href=""></a><span class="kw">def</span> local_join(blockA, blockB, on_key):</span>
+<span id="cb5-6"><a href=""></a>    <span class="co"># 简化版哈希连接</span></span>
+<span id="cb5-7"><a href=""></a>    ...</span>
+<span id="cb5-8"><a href=""></a></span>
+<span id="cb5-9"><a href=""></a><span class="kw">def</span> partial_agg(block, key, val, op<span class="op">=</span><span class="st">"sum"</span>):</span>
+<span id="cb5-10"><a href=""></a>    <span class="co"># defaultdict 累加</span></span>
+<span id="cb5-11"><a href=""></a>    ...</span></code><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="重分区与广播伪码" class="slide level2">
+<h2>重分区与广播伪码</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href=""></a><span class="kw">def</span> repartition(block, key, P):</span>
+<span id="cb6-2"><a href=""></a>    <span class="co"># 将 block 以 hash(key)%P 打散为 P 个子分区</span></span>
+<span id="cb6-3"><a href=""></a>    ...</span>
+<span id="cb6-4"><a href=""></a></span>
+<span id="cb6-5"><a href=""></a><span class="kw">def</span> broadcast(small_table_blocks, targets):</span>
+<span id="cb6-6"><a href=""></a>    <span class="cf">for</span> t <span class="kw">in</span> targets:</span>
+<span id="cb6-7"><a href=""></a>        send_to(t, small_table_blocks)</span></code><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="端到端执行" class="slide level2">
+<h2>端到端执行</h2>
+<p>例子采用按租户求近 30 天消费</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href=""></a><span class="co"># SELECT tenant_id, SUM(amount)</span></span>
+<span id="cb7-2"><a href=""></a><span class="co"># FROM orders o JOIN users u USING(tenant_id, user_id)</span></span>
+<span id="cb7-3"><a href=""></a><span class="co"># WHERE ts&gt;=:t0 AND ts&lt;:t1 AND u.tier='gold'</span></span>
+<span id="cb7-4"><a href=""></a><span class="co"># GROUP BY tenant_id;</span></span>
+<span id="cb7-5"><a href=""></a></span>
+<span id="cb7-6"><a href=""></a><span class="kw">def</span> run_query(t0, t1):</span>
+<span id="cb7-7"><a href=""></a>    <span class="co"># 1) 让每个节点下推 scan/filter/project</span></span>
+<span id="cb7-8"><a href=""></a>    partialA <span class="op">=</span> rpc_all(<span class="kw">lambda</span> ex: ex.local_scan(<span class="st">"orders"</span>,</span>
+<span id="cb7-9"><a href=""></a>                        pred<span class="op">=</span><span class="kw">lambda</span> r: t0<span class="op">&lt;=</span>r.ts<span class="op">&lt;</span>t1, cols<span class="op">=</span>[<span class="st">"tenant_id"</span>,<span class="st">"user_id"</span>,<span class="st">"amount"</span>]))</span>
+<span id="cb7-10"><a href=""></a>    partialB <span class="op">=</span> rpc_all(<span class="kw">lambda</span> ex: ex.local_scan(<span class="st">"users"</span>,</span>
+<span id="cb7-11"><a href=""></a>                        pred<span class="op">=</span><span class="kw">lambda</span> r: r.tier<span class="op">==</span><span class="st">"gold"</span>, cols<span class="op">=</span>[<span class="st">"tenant_id"</span>,<span class="st">"user_id"</span>]))</span>
+<span id="cb7-12"><a href=""></a></span>
+<span id="cb7-13"><a href=""></a>    <span class="co"># 2) 选择 JOIN 策略</span></span>
+<span id="cb7-14"><a href=""></a>    strat <span class="op">=</span> choose_join_strategy(stats(partialA), stats(partialB), join_key<span class="op">=</span>(<span class="st">"tenant_id"</span>,<span class="st">"user_id"</span>))</span>
+<span id="cb7-15"><a href=""></a></span>
+<span id="cb7-16"><a href=""></a>    <span class="cf">if</span> strat<span class="op">==</span><span class="st">"LOCAL"</span>:</span>
+<span id="cb7-17"><a href=""></a>        joined <span class="op">=</span> rpc_all(<span class="kw">lambda</span> ex: ex.local_join(partialA[ex], partialB[ex], (<span class="st">"tenant_id"</span>,<span class="st">"user_id"</span>)))</span>
+<span id="cb7-18"><a href=""></a>        parts <span class="op">=</span> rpc_all(<span class="kw">lambda</span> ex: ex.partial_agg(joined[ex], key<span class="op">=</span><span class="st">"tenant_id"</span>, val<span class="op">=</span><span class="st">"amount"</span>))</span>
+<span id="cb7-19"><a href=""></a>    <span class="cf">elif</span> strat.startswith(<span class="st">"BROADCAST"</span>):</span>
+<span id="cb7-20"><a href=""></a>        small <span class="op">=</span> partialB <span class="cf">if</span> strat<span class="op">==</span><span class="st">"BROADCAST_B"</span> <span class="cf">else</span> partialA</span>
+<span id="cb7-21"><a href=""></a>        large <span class="op">=</span> partialA <span class="cf">if</span> strat<span class="op">==</span><span class="st">"BROADCAST_B"</span> <span class="cf">else</span> partialB</span>
+<span id="cb7-22"><a href=""></a>        rpc_all(<span class="kw">lambda</span> ex: broadcast(small, targets<span class="op">=</span>[ex]))</span>
+<span id="cb7-23"><a href=""></a>        joined <span class="op">=</span> rpc_all(<span class="kw">lambda</span> ex: ex.local_join(large[ex], small, (<span class="st">"tenant_id"</span>,<span class="st">"user_id"</span>)))</span>
+<span id="cb7-24"><a href=""></a>        parts  <span class="op">=</span> rpc_all(<span class="kw">lambda</span> ex: ex.partial_agg(joined[ex], <span class="st">"tenant_id"</span>, <span class="st">"amount"</span>))</span>
+<span id="cb7-25"><a href=""></a>    <span class="cf">else</span>:  <span class="co"># REPARTITION</span></span>
+<span id="cb7-26"><a href=""></a>        A_shuf <span class="op">=</span> rpc_all(<span class="kw">lambda</span> ex: repartition(partialA[ex], (<span class="st">"tenant_id"</span>,<span class="st">"user_id"</span>), P<span class="op">=</span>cluster_size()))</span>
+<span id="cb7-27"><a href=""></a>        B_shuf <span class="op">=</span> rpc_all(<span class="kw">lambda</span> ex: repartition(partialB[ex], (<span class="st">"tenant_id"</span>,<span class="st">"user_id"</span>), P<span class="op">=</span>cluster_size()))</span>
+<span id="cb7-28"><a href=""></a>        <span class="co"># 以目标分区合并并本地 join + 部分聚合</span></span>
+<span id="cb7-29"><a href=""></a>        parts <span class="op">=</span> rpc_all(<span class="kw">lambda</span> ex: local_join_then_agg(A_shuf.for_dest(ex), B_shuf.for_dest(ex),</span>
+<span id="cb7-30"><a href=""></a>        (<span class="st">"tenant_id"</span>,<span class="st">"user_id"</span>), key<span class="op">=</span><span class="st">"tenant_id"</span>, val<span class="op">=</span><span class="st">"amount"</span>))</span>
+<span id="cb7-31"><a href=""></a></span>
+<span id="cb7-32"><a href=""></a>    <span class="co"># 3) 协调者做全局聚合</span></span>
+<span id="cb7-33"><a href=""></a>    <span class="cf">return</span> global_merge(parts)  <span class="co"># sum by tenant_id</span></span></code><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="计划可视化" class="slide level2">
+<h2>计划可视化</h2>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 639.875 634" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-2" height="480">
+<style>#mermaid-figure-2{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-2 .error-icon{fill:#552222;}#mermaid-figure-2 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-2 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-2 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-2 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-2 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-2 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-2 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-2 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-2 .marker.cross{stroke:#333333;}#mermaid-figure-2 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-2 p{margin:0;}#mermaid-figure-2 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-2 .cluster-label text{fill:#333;}#mermaid-figure-2 .cluster-label span{color:#333;}#mermaid-figure-2 .cluster-label span p{background-color:transparent;}#mermaid-figure-2 .label text,#mermaid-figure-2 span{fill:#333;color:#333;}#mermaid-figure-2 .node rect,#mermaid-figure-2 .node circle,#mermaid-figure-2 .node ellipse,#mermaid-figure-2 .node polygon,#mermaid-figure-2 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-2 .rough-node .label text,#mermaid-figure-2 .node .label text{text-anchor:middle;}#mermaid-figure-2 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-2 .node .label{text-align:center;}#mermaid-figure-2 .node.clickable{cursor:pointer;}#mermaid-figure-2 .arrowheadPath{fill:#333333;}#mermaid-figure-2 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-2 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-2 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-2 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-2 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-2 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-2 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-2 .cluster text{fill:#333;}#mermaid-figure-2 .cluster span{color:#333;}#mermaid-figure-2 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-2 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-2 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307063_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307063_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307063_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1761238307063_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1761238307063_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1761238307063_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"><g data-look="classic" id="Strategy" class="cluster"><rect height="128" width="373.578125" y="290" x="135.2734375" style=""></rect><g transform="translate(306.0625, 290)" class="cluster-label"><foreignobject height="24" width="32">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+策略
+</p>
+</span>
+</div>
+</foreignobject></g></g><g data-look="classic" id="Pushdown" class="cluster"><rect height="232" width="623.875" y="8" x="8" style=""></rect><g transform="translate(287.9375, 8)" class="cluster-label"><foreignobject height="24" width="64">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+下推阶段
+</p>
+</span>
+</div>
+</foreignobject></g></g></g><g class="edgePaths"><path marker-end="url(#mermaid-1761238307063_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_OScan_A_0" d="M171.094,87L171.094,93.167C171.094,99.333,171.094,111.667,179.448,121.375C187.802,131.083,204.51,138.166,220.605,144.989C236.7,151.812,252.18,158.375,259.921,161.656L267.661,164.938"></path><path marker-end="url(#mermaid-1761238307063_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_UScan_A_1" d="M473.031,87L473.031,93.167C473.031,99.333,473.031,111.667,464.677,121.375C456.323,131.083,439.615,138.166,423.52,144.989C407.425,151.812,391.945,158.375,384.204,161.656L376.464,164.938"></path><path marker-end="url(#mermaid-1761238307063_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_S1_2" d="M322.063,215L322.063,219.167C322.063,223.333,322.063,231.667,322.063,240C322.063,248.333,322.063,256.667,322.063,265C322.063,273.333,322.063,281.667,322.063,287.917C322.063,294.167,322.063,298.333,322.063,301.833C322.063,305.333,322.063,308.167,322.063,309.583L322.063,311"></path><path marker-end="url(#mermaid-1761238307063_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_S1_P_3" d="M322.063,393L322.063,397.167C322.063,401.333,322.063,409.667,322.063,418C322.063,426.333,322.063,434.667,322.063,440.917C322.063,447.167,322.063,451.333,322.063,454.833C322.063,458.333,322.063,461.167,322.063,462.583L322.063,464"></path><path marker-end="url(#mermaid-1761238307063_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_P_G_4" d="M322.063,522L322.063,526.167C322.063,530.333,322.063,538.667,322.063,544.917C322.063,551.167,322.063,555.333,322.063,558.833C322.063,562.333,322.063,565.167,322.063,566.583L322.063,568"></path></g><g class="edgeLabels"><g transform="translate(171.09375, 124)" class="edgeLabel"><g transform="translate(-93.53125, -12)" class="label"><foreignobject height="24" width="187.0625">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+tenant_id,user_id,amount
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(473.03125, 124)" class="edgeLabel"><g transform="translate(-63.5390625, -12)" class="label"><foreignobject height="24" width="127.078125">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+tenant_id,user_id
+</p>
+</span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(171.09375, 60)" id="flowchart-OScan-0" class="node default"><rect height="54" width="256.1875" y="-27" x="-128.09375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-98.09375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="196.1875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+orders: Scan+Filter+Project
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(322.0625, 188)" id="flowchart-A-1" class="node default"><rect height="54" width="101.4375" y="-27" x="-50.71875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-20.71875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="41.4375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+节点A
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(473.03125, 60)" id="flowchart-UScan-2" class="node default"><rect height="54" width="247.6875" y="-27" x="-123.84375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-93.84375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="187.6875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+users: Scan+Filter+Project
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(322.0625, 354)" id="flowchart-S1-4" class="node default"><rect height="78" width="303.578125" y="-39" x="-151.7890625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-121.7890625, -24)" style="" class="label"><rect></rect><foreignobject height="48" width="243.578125">
+<div style="display: table; white-space: break-spaces; line-height: 1.5; max-width: 200px; text-align: center; width: 200px;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+LOCAL/BROADCAST/REPARTITION 决策
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(322.0625, 495)" id="flowchart-P-7" class="node default"><rect height="54" width="189.203125" y="-27" x="-94.6015625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-64.6015625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="129.203125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Partial Aggregates
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(322.0625, 599)" id="flowchart-G-8" class="node default"><rect height="54" width="195.21875" y="-27" x="-97.609375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-67.609375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="135.21875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Global Merge(SUM)
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section></section>
+<section>
+<section id="实验与作业" class="title-slide slide level1 center">
+<h1>实验与作业</h1>
+
+</section>
+<section id="实验a三种-join-策略的代价对比" class="slide level2">
+<h2>实验A：三种 JOIN 策略的代价对比</h2>
+<ul>
+<li>构造：<code>|users|</code> 10万、<code>|orders|</code> 1000万，选择性 1%、10%、50%</li>
+<li>观察：不同策略下<strong>网络字节、p95 延迟</strong></li>
+<li>期望：小表广播在 1%–10% 选择性下优于重分区；键对齐时本地化最优</li>
+</ul>
+</section>
+<section id="实验b谓词下推的收益" class="slide level2">
+<h2>实验B：谓词下推的收益</h2>
+<ul>
+<li>关掉下推 vs 打开下推 → 记录<strong>扫描行数、传输字节、时间</strong></li>
+<li>演示：函数谓词（<code>date_trunc</code>）阻断下推带来的<strong>显著劣化</strong></li>
+</ul>
+</section>
+<section id="实验c倾斜与热键" class="slide level2">
+<h2>实验C：倾斜与热键</h2>
+<ul>
+<li>让 1% 的键承载 50% 行 → 观察重分区后的<strong>倾斜分桶</strong></li>
+<li>缓解：<strong>盐化（salting）</strong>键或<strong>倾斜键专用广播</strong>（只广播热点子集）</li>
+</ul>
+</section></section>
+<section>
+<section id="设计与调优" class="title-slide slide level1 center">
+<h1>设计与调优</h1>
+
+</section>
+<section id="选型与计划生成" class="slide level2">
+<h2>选型与计划生成</h2>
+<ul>
+<li><strong>优先本地化 JOIN</strong>（分片键对齐/可对齐）</li>
+<li><strong>小表广播</strong>阈值：按<strong>大小×目标数</strong>与<strong>双向重分区代价</strong>比较</li>
+<li><strong>选择性优先</strong>：大胆下推过滤/投影/部分聚合</li>
+<li><strong>自适应执行</strong>：估计偏差大时允许<strong>运行期切换策略</strong></li>
+<li><strong>监控</strong>：每算子<strong>输入/输出行数与字节</strong>、分桶度量（倾斜）、网络 Exchange 次数</li>
+</ul>
+</section>
+<section id="反模式" class="slide level2">
+<h2>反模式</h2>
+<ul>
+<li>忽略分区裁剪，导致<strong>全表扫描</strong></li>
+<li>盲目重分区，网络成为瓶颈</li>
+<li>把<strong>UDF/非确定性函数</strong>塞在过滤条件前面，阻断重写与下推</li>
+<li>在<strong>热点键</strong>上做重分区但不做倾斜治理</li>
+</ul>
+</section></section>
+<section>
+<section id="课堂练习" class="title-slide slide level1 center">
+<h1>课堂练习</h1>
+
+</section>
+<section id="策略选择" class="slide level2">
+<h2>策略选择</h2>
+<p>A 表 5GB，B 表 50MB，等值 JOIN，双方选择性 10%。应该选？</p>
+</section>
+<section id="可视化计划" class="slide level2">
+<h2>可视化计划</h2>
+<p>画出“<code>users (小)</code> JOIN <code>orders (大)</code>，<code>WHERE users.tier='gold'</code>”在<strong>广播</strong>与<strong>重分区</strong>两种策略下的数据流箭头。</p>
+</section>
+<section id="推导代价" class="slide level2">
+<h2>推导代价</h2>
+<p>给出 <code>NetCost ≈ bytes_sent / net_bw + RTT * exchanges</code> 的估算方法。解释为何“<strong>部分聚合</strong>”能显著降低 <code>bytes_sent</code>。</p>
+</section></section>
+<section>
+<section id="扩展与展望" class="title-slide slide level1 center">
+<h1>扩展与展望</h1>
+
+</section>
+<section id="更进一步" class="slide level2">
+<h2>更进一步</h2>
+<ul>
+<li><strong>多阶段重分区</strong>（大规模 GROUP BY 的分层聚合）</li>
+<li><strong>连接重排序</strong>（基于统计与代价）</li>
+<li><strong>列存格式/编码</strong>（扫描更快、网络更省）</li>
+<li><strong>向量化执行</strong>（批处理算子）</li>
+</ul>
+</section>
+<section id="参考实践" class="slide level2">
+<h2>参考实践</h2>
+<ul>
+<li>优化器 <code>rule-based</code> → <code>cost-based</code> 的演化</li>
+<li>实际系统对<strong>倾斜</strong>与<strong>自适应执行</strong>的处理（探测 + 旁路）</li>
+</ul>
+</section>
+<section id="总结" class="slide level2">
+<h2>总结</h2>
+<ul>
+<li><strong>策略</strong>：本地化、广播、重分区</li>
+<li><strong>方法</strong>：下推、部分聚合、代价选择</li>
+<li><strong>实践</strong>：移动计算而非数据</li>
+</ul>
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="slide06_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="slide06_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="slide06_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="slide06_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="slide06_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="slide06_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="slide06_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="slide06_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="slide06_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="slide06_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="slide06_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': true,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "已复制");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "已复制");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+            const codeEl = trigger.previousElementSibling.cloneNode(true);
+            for (const childEl of codeEl.children) {
+              if (isCodeAnnotation(childEl)) {
+                childEl.remove();
+              }
+            }
+            return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

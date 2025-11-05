@@ -1,0 +1,6 @@
+{"lsn": 1, "ts": 1761710355, "op": "BEGIN", "key": null, "val": null, "txn": 710355312}
+{"lsn": 2, "ts": 1761710356, "op": "PUT", "key": "a", "val": "v1", "txn": 710355312}
+{"lsn": 3, "ts": 1761710357, "op": "COMMIT", "key": null, "val": null, "txn": 710355312}
+{"lsn": 4, "ts": 1761710358, "op": "BEGIN", "key": null, "val": null, "txn": 710355312}
+{"lsn": 5, "ts": 1761710359, "op": "PUT", "key": "a", "val": "v2", "txn": 710355312}
+{"lsn": 6, "ts": 1761710360, "op": "COMMIT", "key": null, "val": null, "txn": 710355312}

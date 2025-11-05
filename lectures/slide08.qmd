@@ -1,0 +1,636 @@
+---
+title: "分布式数据库开发"
+subtitle: "第7讲：验证与可靠性"
+author: "叶鸿"
+date: "2025-11-05"
+lang: zh-CN
+format:
+  revealjs:
+    theme: [default]
+    slide-number: true
+    toc: false
+    overview: true
+    transition: slide
+    code-line-numbers: true
+    preview-links: auto
+    chalkboard: true
+mermaid-format: svg
+---
+
+# 导入与学习目标
+
+## 本讲关键词与目标 {.smaller}
+- **关键词**：Jepsen、线性一致性、可串行化、故障注入、历史重放、检查器、不变式
+- **你将学到**：
+  1) 如何**定义正确性**：安全性与活性、一致性模型与事务异常  
+  2) 如何**设计验证**：工作负载生成、故障注入、历史记录与检查器  
+  3) 搭建**最小验证器**，并读懂 Jepsen 风格的报告  
+
+# 正确性从哪里来？
+
+## 安全性 & 活性
+
+```{mermaid}
+%%| fig-height: 2
+flowchart LR
+  A[规范: 不变式/进度条件] --> B[实现: 算法/系统]
+  B -->|验证| C[证据: 实验/模型/证明]
+```
+
+
+- **安全性（Safety）**：坏事永不发生。如
+
+  - “余额永不为负”
+- **活性（Liveness）**：好事最终发生。如
+
+  - “提交最终可见”
+  - “系统不永久阻塞”
+
+## 不变式驱动的思考
+
+* 不变式（Invariant）是在任意并发/故障情况下，业务状态必须始终满足的规则
+* 例：转账系统的**总额守恒**、唯一键不重复、时间戳单调、全局顺序与去重
+* 验证要点：**可观测、可检查**，能用**历史记录**自动判断“坏事是否发生”
+
+# 一致性模型
+
+## 一致性层次
+
+- “一致性”可以分成**操作级**（单对象）与**事务级**（会话）两条主线，另补充一条以 **SI / MAV** 为代表的工程常见隔离谱系。  
+- 不同主线**不可简单横向比较**。
+- 同名术语在不同系统中实现**有差异**。
+
+
+## 操作级一致性谱系图
+
+- 语义从强到弱
+```{mermaid}
+%%| fig-height: 2
+flowchart LR
+  SS[Strict Serializable] --> L[Linearizable]
+  L --> Seq[Sequential]
+  Seq --> Causal[Causal]
+  Causal --> PRAM[P-RAM]
+  PRAM --> RYW[Read-Your-Writes]
+```
+
+- 讨论对象：如
+  - “读写寄存器（register）”
+  - “KV 的单键 put/get”
+
+
+## 操作级一致性谱系
+
+* **Strict Serializable（严格可串行化）**
+
+  * 把**真实时间顺序**纳入约束，在单对象读写下与 **Linearizable** 无区别。
+* **Linearizable（线性一致性）**
+
+  * 每次操作在调用-返回之间某个**瞬时点**生效；若 A 的返回先于 B 的调用，则 A 先于 B。
+* **Sequential（顺序一致性）**
+
+  * 仅保持**每个客户端的程序次序**，可违反真实时间顺序。
+
+## 操作级一致性谱系（续）
+
+* **Causal（因果一致性）**
+
+  * 保证 **happens-before** 关系的可见性（因在前，果在后），对并发事件无全序。
+* **PRAM（Pipelined RAM，流水线 RAM）**
+
+  * 每个客户端**自己发出的写**对所有人**顺序一致**，不同客户端之间的写可见顺序不一致。
+* **Read-Your-Writes（会话：读己之写）**
+
+  * 同一会话里，后续读能看到自己先前的写，但对他人的写无保证。
+
+
+## 事务隔离级别谱系图
+
+* 讨论对象：**多对象事务**与 SQL 隔离级别。语义从强到弱：
+
+```{mermaid}
+%%| fig-height: 2
+flowchart LR
+  TSS[Strict Serializable] --> Ser[Serializable]
+  Ser --> RR[Repeatable Read]
+  Ser --> SI[Snapshot Isolation]
+  RR --> CS[Cursor Stability]
+  RR --> MAV[Monotonic Atomic View]
+  SI --> MAV
+  CS --> RC[Read Committed]
+  MAV --> RC
+  RC --> RU[Read Uncommitted]
+```
+
+## 事务隔离级别谱系
+
+* **Strict Serializable（严格可串行化）**
+
+  * = **Serializable + 真实时间顺序**（事务的“线性化”）。
+* **Serializable（可串行化）**
+
+  * 事务历史与某个**串行顺序**等价，即 Elle/Adya 图上**无依赖环**。
+* **Repeatable Read（可重复读）**
+
+  * 同一事务中重复读取同一行**不变**；通常仍可能有 **Phantom**（实现差异大：有的 RR≈SI）。
+
+## 事务隔离级别谱系（续） {.smaller}
+* **Snapshot Isolation（SI，快照隔离）**
+
+  * 读**一致快照**，写采用“首次提交者赢”（FCW），**禁止脏读与不可重复读**，但**允许写偏差（Write Skew）**。
+* **Cursor Stability**
+
+  * 光标当前行加短期 S 锁，比 RR 更弱，常见于 DB2 术语。
+* **Monotonic Atomic View（MAV）**
+
+  * 若事务看到了另一个事务的**部分效果**，则必须**原子地看到其全部效果**，且视图**单调**（不会倒退）。
+  * 比 RC 强、比 SI 弱,用于解释“不看半边更新”的工程需求。
+
+## 事务隔离级别谱系（续）
+* **Read Committed（读已提交）**
+
+  * 禁止脏读；允许不可重复读、幻读、写偏差。
+* **Read Uncommitted（读未提交）**
+
+  * 允许脏读；最弱。
+
+::: callout-note
+不同数据库的 RR/RC 语义不尽一致。PostgreSQL 历史上的 RR 更接近 SI。
+:::
+
+## 认知地图
+
+* **操作级**：寄存器/单键读写的一致性（**线性一致性**是标准）。
+* **事务级（SQL 线）**：围绕**事务调度/依赖图**的异常防止。
+
+::: callout-important
+重要：**Linearizable ≠ Serializable**。前者针对**单对象操作**；后者针对**多对象事务**。
+> **Strict Serializable** 是二者之间的桥梁，即“事务的线性化”。
+:::
+
+## 各层级阻止和允许的典型现象 {.smaller}
+
+| 层级                  | 阻止                  | 可能允许        |
+| ------------------- | ------------------- | --------------- |
+| Strict Serializable | 所有单对象/事务异常 + 实时顺序违反 | —               |
+| Linearizable   | 旧值回读、读倒退、并发覆盖不原子    | 不涉及多对象事务异常      |
+| Sequential          | 客户端程序次序被打乱          | 违反真实时间顺序        |
+| Causal              | 因果反转                | 并发写顺序不一致        |
+| P-RAM                | 每客户端自身写乱序           | 跨客户端写顺序不一致、因果缺失 |
+| RYW                 | 读不到自己写              | 他人写的顺序/新鲜度无保证   |
+
+## 各层级阻止和允许的典型现象（续） {.smaller}
+
+| 层级                  | 阻止                  | 可能允许        |
+| ------------------- | ------------------- | --------------- |
+| Serializable        | G1/G2、写偏差、幻读        | —               |
+| RR                  | 脏读、（多实现）不可重复读       | 幻读/写偏差（实现依赖）    |
+| CS                  | 脏读、部分丢失更新           | 幻读、写偏差          |
+| RC                  | 脏读                  | 不可重复读、幻读、写偏差    |
+| RU                  | —                   | 脏读等全部           |
+
+> **SI**：阻止脏读/不可重复读，但**允许写偏差**；
+> **MAV**：禁止“半边更新可见”，但可能仍**不串行化**。
+
+
+## Jepsen 如何验证这些层级？
+
+* **操作级链**：寄存器/集合/映射 → **线性化检查器**（Porcupine/Knossos）。
+* **事务级链**：转账/订单 → **Elle 依赖图**（检测 **rw/ww/wr** 边形成的**循环**）。
+* **会话语义**：Monotonic Reads / Read-Your-Writes / Writes-Follow-Reads → **会话级检查**（带 session-id 的历史）。
+
+
+## 选型与声明
+
+* 若业务要求“**永远读到最新**”：选 **Strict Serializable/Linearizable**（leader 读 + 同步提交）。
+* 若目标是“**强一致写** + **读吞吐**”：多数读用 **Snapshot Read（SI 视图）** 或 **Follower Read（有界旧）**，关键路径走强一致。
+* 若“**不能看到半边更新**”但可接受旧：**MAV** 可作工程折中（例如读侧缓存/异步物化表）。
+* 对外需**文档化**：你提供的是哪条谱系的哪一层？**阻止了哪些异常，又允许哪些？**
+
+## 用图描述事务正确性
+
+- 仅靠文字/日志难以看出“谁依赖谁、是否能串行化”
+- 把事务当作**节点**，把数据/版本上的**依赖关系**当作**有向边**
+- 若存在某些“**禁止的环**”（cycle），则历史**不可串行化**
+
+```{mermaid}
+%%| fig-height: 2
+flowchart LR
+  T1((T1)) -- wr/ww/rw --> T2((T2))
+  T2 -- wr/ww/rw --> T3((T3))
+  T3 -- rw --> T1
+  classDef bad fill:#fff1f0,stroke:#cf1322
+  class T1,T2,T3 bad
+```
+
+
+## Adya 依赖图的基本边 {.smaller}
+
+* **wr（write→read）**：T1 写出版本 v，T2 **读到了** T1 的版本
+
+  *含义：T1 必须排在 T2 之前*
+* **ww（write→write）**：T1 写了 x，T2 **覆盖**了 x
+
+  *含义：T1 必须排在 T2 之前*
+* **rw（read→write，反依赖/anti-dependency）**：T1 读到旧版 x，T2 **之后**写了 x（T1 没看到 T2 的写）
+
+  *含义：T1 必须排在 T2 **之前**，否则读将“预见未来”*
+
+> **串行化判定**：若依赖图（wr/ww/rw 边）存在**环**，则**不可串行化**（Adya G2）
+>
+> G1 类异常涉及脏读/中间读等，可由 wr/ww 组合与可见性规则识别
+
+
+## Elle 图 {.smaller}
+
+* **输入**：按键值（key）记录的**操作历史**（读/写、值/版本、时间、会话）
+* 对每个 key 构建 **wr/ww/rw** 局部图 → **合并成全局图**
+* **输出**：若存在**特定形状**（环/“单环”/长叉等），报告**具体异常**
+
+  * 例如：**G2-item**（基于单键的 rw 环）、**G-single**、**lost update** 等
+
+::: callout-note
+Elle 直接从**可观测操作**还原依赖关系，**不需要内部锁信息**
+:::
+
+## 例 1：丢失更新（Lost Update）
+
+* **场景**：`x=0` 初始，两事务并发把 `x := x+1`（先读再写）
+
+```{mermaid}
+sequenceDiagram
+  autonumber
+  participant T1
+  participant T2
+  Note over T1,T2: 初始 x=0
+  T1->>DB: read(x)=0
+  T2->>DB: read(x)=0
+  T1->>DB: write(x)=1
+  T2->>DB: write(x)=1
+  DB-->>T1: commit
+  DB-->>T2: commit
+```
+
+## 例 1：丢失更新（Lost Update）
+
+* **依赖图**：
+
+  * T1 读旧值（0），T2 后写：**T1 --rw--> T2**
+  * T2 读旧值（0），T1 后写：**T2 --rw--> T1**
+  * 形成 **rw 环** → **不可串行化**
+
+```{mermaid}
+%%| fig-height: 1
+flowchart LR
+  T1((T1)) -- rw(x) --> T2((T2))
+  T2 -- rw(x) --> T1
+  classDef bad fill:#fff1f0,stroke:#cf1322
+  class T1,T2 bad
+```
+
+> **防治**：加锁（写互斥/读写锁）、原子更新（CAS/`UPDATE ... SET x=x+1` 带检测）、或采用可串行化调度
+
+
+## 例 2：写偏差（Write Skew）
+
+* **约束**：`on_call(A) + on_call(B) ≥ 1`（至少一人值班）
+  **初始**：A=1, B=1（都在值班）
+* **并发事务**（快照隔离 SI）：
+
+  * **T1** 读到 A=1,B=1 → 设 A=0
+  * **T2** 读到 A=1,B=1 → 设 B=0
+  * 各自修改**不同键**，互不冲突，SI **可同时提交** → 违背不变式（A=0,B=0）
+
+## 例 2：写偏差（Write Skew）
+
+```{mermaid}
+sequenceDiagram
+  autonumber
+  participant T1
+  participant T2
+  Note over T1,T2: 快照视图皆为 A=1, B=1
+  T1->>DB: read(A)=1, read(B)=1
+  T2->>DB: read(A)=1, read(B)=1
+  T1->>DB: write(A)=0
+  T2->>DB: write(B)=0
+  DB-->>T1: commit
+  DB-->>T2: commit
+```
+
+## 例 2：写偏差（Write Skew）
+
+* **依赖图**：
+
+  * T1 **读 B** 的旧值，T2 **写 B**：**T1 --rw(B)--> T2**
+  * T2 **读 A** 的旧值，T1 **写 A**：**T2 --rw(A)--> T1**
+  * 形成 **rw 环** → **不可串行化**（但 SI 允许！这就是写偏差）
+
+```{mermaid}
+%%| fig-height: 1
+flowchart LR
+  T1((T1)) -- rw(B) --> T2((T2))
+  T2 -- rw(A) --> T1
+  classDef warn fill:#fff7e6,stroke:#d46b08
+  class T1,T2 warn
+```
+
+> **修复**：**物化冲突**（把约束转成同一行/同一键的冲突写）、**谓词锁/范围锁**、或选 **Serializable**
+
+## 例 3：幻读（Phantom）{.smaller}
+* 谓词上的写偏差
+* **谓词**：`COUNT(*) FROM bookings WHERE room='R' AND t ∈ [10,11) < 1`
+
+* **T1** 根据快照统计“空闲” → 插入一个新预约；**T2** 同时也插入
+
+* 两者写入**不同行**，SI 下**不冲突**，最终出现**重复预约**
+
+* **图**：把谓词读视作对区间的读，另一事务在区间内**插入/更新**即形成 **rw（predicate）** 边；若成环，**非可串行化**
+
+> **修复**：**范围/谓词锁**（如 Serializable 下的 SSI/谓词锁），或把资源视作**同一冲突域**的单键
+
+## 例 4：读未提交 / 中间读（G1 类）{.smaller}
+
+* **脏读（Dirty Read）**：T2 读到了 T1 **未提交**的写 → **违反 Read Committed**
+* **中间读（Intermediate Read）**：T2 读到了 T1 的**中间版本**而非最终版本
+* **图**：可通过 wr 边与可见性标记识别（Elle 会报告与值演化不一致的 wr）
+
+> **修复**：保证 **RC 及以上**；对多步写采用**影子写/写集一次提交**
+
+
+## 从历史构建图 {.smaller}
+
+1. **采集历史**：为每个操作记录 `{txid, op, key/predicate, value/rowset, begin_ts, end_ts}`
+2. **按键/谓词分桶**：对同一键/同一谓词区间内的操作建局部图
+3. **生成边**：
+
+   * **wr**：读到了哪个写出的版本
+   * **ww**：覆盖了谁的写
+   * **rw**：读了旧版而他人后来写了该键/区间
+4. **合并图并找环**：若出现**指定类型的环**，然后报告异常
+
+## 事务异常 {.smaller}
+
+| 术语/类目                              | 图上特征                | 说明                    |
+| ---------------------------------- | ------------------- | --------------------- |
+| **G0**（Write Cycles）               | 纯 **ww** 环          | 写写循环（较少见于常规 DB）       |
+| **G1a**（Dirty Read）                | 读到未提交版本的 wr         | 违反 RC                 |
+| **G1b**（Intermediate Read）         | 读到中间写               | 非最终版本可见               |
+| **G1c**（Circular Information Flow） | 经 wr/ww 形成环         | 提示信息流不一致              |
+| **G2**（Anti-dependency Cycles）     | 存在 **rw** 环         | **非可串行化**的核心标志        |
+| **Lost Update**                    | 同键 **rw-rw** 环  | 两边读旧写新互覆盖             |
+| **Write Skew**                     | 不同键/谓词 **rw-rw** 环 | SI 允许、Serializable 禁止 |
+| **Phantom**                        | 谓词上的 **rw**         | 需范围/谓词锁或 SSI          |
+
+
+## 小结
+
+* **Adya/Elle 图**把抽象并发历史转成**可判定的结构**：看**环**与**边**
+* 事务异常：**丢失更新**（同键 rw 环）、**写偏差**（跨键 rw 环）、**幻读**（谓词 rw）等
+* 与隔离级别对齐：**SI 可能写偏差**，**可序列化** 避免 rw 环（或在执行器中阻止其形成）
+
+
+# Jepsen 方法论
+
+## 组件 {.smaller}
+
+1. **Generator**：并发工作负载（如寄存器、集合、事务）
+2. **Nemesis**：**故障注入**（网络分区、丢包/乱序、时钟漂移、进程暂停/崩溃、磁盘满）
+3. **History**：**完整事件流**（invoke/ok/fail/info，含时戳、值、会话）
+4. **Checker**：线性一致性 / 事务异常 / 自定义不变式
+5. **Report**：可视化与文本结论（“宣称 X，但在场景 Y 下违反 Z”）
+
+```{mermaid}
+%%| fig-height: 2
+flowchart LR
+  G[Generator] --> SUT[(SUT)]
+  N[Nemesis] --> SUT
+  SUT --> H[History]
+  H --> K[Checker]
+  K --> R[Report]
+```
+
+
+## 故障注入：网络
+
+* **全隔离** / **半隔离** / **桥接隔离**
+* 延迟、丢包、重复、乱序、带宽限速（`tc netem`、`iptables`、代理）
+
+## 故障注入：进程/节点
+
+* 进程 **SIGSTOP/SIGCONT**（长 GC 暂停模拟）、**kill -9**、重启
+* 机器重启、磁盘满、文件系统只读、**fsync 失效/撕裂页**（需谨慎）
+
+## 故障注入：时间
+
+* **时钟偏移/漂移**、NTP 停止、**单调性破坏**（关键：TTL/租约/证书）
+
+## 标准工作负载与检查器
+
+- **目标**：把系统声明的语义（Linearizable / SI / RC / …）转化为**可机检**的工作负载 + 历史检查  
+- 常用**标准工作负载**与**检查器**的语义、可检测的不变式、以及选型建议
+- 工作负载与检查器应该**成对设计**
+
+
+## 历史记录格式
+
+- 事件流通常以 **JSONL**/EDN 记录：  
+  `{type: invoke|ok|fail|info, process: 会话ID, time: ts, f: 操作名, value: 载荷}`  
+- 核心：**有 invoke/ok/fail 三态**、有**会话 ID**、含**值/键**与**时间**
+
+```json
+{"type":"invoke","process":1,"time":101,"f":"write","value":{"k":"x","v":1}}
+{"type":"ok","process":1,"time":105,"f":"write","value":{"k":"x","v":1}}
+{"type":"invoke","process":2,"time":106,"f":"read","value":{"k":"x"}}
+{"type":"ok","process":2,"time":107,"f":"read","value":{"k":"x","v":1}}
+```
+
+::: callout-note
+没有 invoke 或 process 丢失，会让很多检查器**无法判定**（尤其线性化检查）
+:::
+
+## 工作负载 1：Register（寄存器）
+
+* **语义**：单键读写`write(v)`，`read() -> v`
+* 验证**线性一致性/顺序一致性**最经典的负载
+* **检查器**：
+
+  * **Linearizability（线性化检查器）**：Knossos/Porcupine
+  * **Sequential Consistency**：顺序一致性检查（较少单独使用）
+* **典型不变式**：读不得**倒退**，读到的值必须来自**某次写**；时间顺序要尊重**返回-调用**关系
+
+
+## 工作负载 2：CAS-Register（Compare-And-Set）
+
+* **语义**：`cas(expect, update)` + 读写
+* 能直接暴露“原子性缺失/ABA 问题/重试非幂等”的实现缺陷
+* **检查器**：线性化检查器（扩展 CAS 语义），以及**CAS 特定不变式**（失败的 CAS 不得改变状态）
+
+
+## 工作负载 3：Set（集合）
+
+* **语义**：`add(x) / remove(x) / read()`
+* **检查器**：Set 线性化（操作级）或 **集合不变式**（如“无重复”、“add 后最终可见”）
+* **常见缺陷**：重复、幽灵元素（remove 未生效）、并发 add/remove 冲突处理不一致
+
+
+## 工作负载 4：List-Append / Append-Only Log
+
+* **语义**：只允许 `append(e)` 与 `read()`（返回序列）
+* **检查点**：
+
+  * **原子追加**：一次 append 不能变成“半条”、“乱序”
+  * **前缀性质**：后续读到的列表应包含先前读到的列表作为**前缀**（单调增）
+* **检查器**：
+
+  * 线性化检查（append 的线性化点）
+  * **Prefix / Monotonic** 检查（常见于日志系统与复制链路）
+
+
+## 工作负载 5：Queue / Work-Queue
+
+* **语义**：`enqueue(x)` / `dequeue() -> x|nil`
+* **至少一次/至多一次** 交付、**FIFO**、重复/丢失
+* **检查器**：
+
+  * **Queue 线性化**（强 FIFO）或**宽松检查**（At-least-once：允许重复，不允许丢失）
+* 很多系统**不保证强 FIFO**，需在报告中**明确契约**并用相应检查器
+
+
+## 工作负载 6：Map / Key-Value（多键）
+
+* **语义**：`put(k,v)` / `get(k)` / `delete(k)`
+* **按键分桶**调用单键检查器（组合线性化）
+* **局限**：**跨键关系**（事务不变式）无法验证，需事务工作负载 + Elle
+
+
+## 工作负载 7：Txn-Bank（转账）/ 订单事务
+
+* **语义**：事务性读写多键（如 `from` 扣款、`to` 加款）
+* **不变式**：**总额守恒**、无负余额、唯一性等
+* **检查器**：
+
+  * **Elle（事务检查器）**：构图 wr/ww/rw，识别 **G1/G2**、**lost update**、**write skew**、**phantom**
+  * **自定义不变式**：合计金额、唯一键、引用完整性
+* 能直接检出 **SI/RC/Serializable** 的真实承诺
+
+
+## 工作负载 8：唯一索引 / 约束验证
+
+* **语义**：对某唯一键 `u` 并发插入/更新
+* **不变式**：**唯一性**、无重复记录
+* **检查器**：
+
+  * **Uniqueness**（统计重复）
+  * Elle/依赖图可辅助诊断：是否由于 RC/SI 级别与写路径导致**写偏差**或**非原子检查+插入**
+
+
+## 会话语义工作负载
+
+* **语义**：保持会话（process）粘滞，产生跨请求依赖
+* **检查器**：
+
+  * **Monotonic Reads**：同一会话读到的视图**不倒退**
+  * **Read-Your-Writes（RYW）**：会话内写入后，后续读**必须可见**
+  * **Writes-Follow-Reads（WFR）**：后续写不得基于**更旧**的前态
+* 适用于 Follower Read/Cache/多活读路径的用户感知一致性
+
+
+## 工作负载 {.smaller}
+
+| 系统承诺    | 首选工作负载              | 核心检查器                  | 备注               |
+| ---------- | ------------------- | ---------------------- | ---------------- |
+| 强一致 KV（单键） | Register / CAS      | 线性化                    | 验证“强一致读写”最直接     |
+| 日志/消息流     | Append-Only         | Prefix/Monotonic + 线性化 | 至少一次/顺序保证        |
+| 用户资料/配置    | Map + RYW/Monotonic | 会话检查                   | 读己之写/单调感知        |
+| 支付/转账      | Txn-Bank            | Elle + 守恒不变式           | 看 G1/G2、写偏差      |
+| 电商订单       | Txn-Order           | Elle + 唯一/外键           | 幻读/唯一性冲突         |
+| 去中心集合      | Set/OR-Set          | 线性化/CRDT 收敛         | 并发 add/remove 语义 |
+
+
+## 线性化检查器
+
+* **Knossos / Porcupine**（经典）
+
+  * **输入**：操作历史（寄存器/队列/集合…）
+  * **原理**：为每次操作分配“线性化点”，通过**回溯/剪枝**找一个不矛盾的全序
+  * **输出**：线性化/不线性化 + 反例历史
+* **变体**：允许**弱语义**（如非 FIFO 队列）时，需替换模型或放宽断言
+
+
+## Elle 事务检查器
+
+* 从**事务历史**自动恢复 wr/ww/rw 依赖，判断是否**可串行化**
+* 报告 **G1（脏读/中间读/信息环）**、**G2（反依赖环）**、**lost update**、**write skew/phantom** 等
+* **优势**：不需要系统内部锁或 MVCC 标记，仅凭外部可观测操作
+* 报告会给出最小环、涉及键/值与事务 ID，方便**复现实验**
+
+
+## 检查器的可达性
+
+* **强 → 弱**（难度与说明）
+
+  * 线性化（强、代价高、小历史）
+  * 顺序一致 / 前缀单调（中）
+  * 会话语义（较轻）
+  * 自定义不变式（最轻，覆盖面取决于定义）
+* **策略**：**先强后弱**、**先窄后宽**（小历史深挖 + 大历史用不变式）
+
+
+## 生成器的关键参数 {.smaller}
+
+* **键空间**（cardinality）与**访问偏斜**（Zipf/热点）
+* **操作混合**（读/写/CAS 比例）
+* **并发度**（线程数/每秒操作）与**操作时长分布**（注入 p99 尾延迟）
+* **值大小**、事务大小（读写集合）
+* **Nemesis 时间表**：分区模式、暂停/恢复节奏、时钟偏移幅度、磁盘/IO 故障注入窗口
+
+::: callout-tip
+**同一系统**在不同参数下**暴露不同缺陷**；实验矩阵要**覆盖典型组合**
+:::
+
+## 组合检查
+
+```{mermaid}
+flowchart LR
+  G["Txn-Bank 生成器"] --> SUT[(SUT)]
+  N["Nemesis: 半隔离+暂停"] --> SUT
+  SUT --> H["History(JSONL)"]
+  H --> K1["Elle(事务异常)"]
+  H --> K2["守恒/唯一性 不变式"]
+  K1 --> R[报告]
+  K2 --> R
+```
+
+* 用 Elle 判断**可串行化**；用不变式守恒检查**业务失败**；两者**互证**
+
+
+## 报告结构
+
+1. **宣称**：系统声称 {Linearizable / SI / RC …}
+2. **工作负载**：{Register/CAS/Txn-Bank/…}，参数（并发/键空间/值大小）
+3. **Nemesis**：{分区/暂停/时钟偏移/磁盘…} 的具体节奏
+4. **结果**：Checker 输出（线性化失败/Elle 环），附**最小反例历史**
+5. **结论**：宣称 vs 证据（是否打穿）
+6. **复现**：脚本/种子/环境版本；修复与回归计划
+
+# 最小验证器
+
+## 课堂演示
+
+- 单对象一致性（Register）：演示 Linearizable vs Follower Read（有界旧）+ 分区/复制滞后造成的陈旧读、读己之写失败
+- 事务一致性（Bank 转账）：演示丢失更新/总额不守恒，并输出最小反例
+
+```shell
+# 场景1：弱一致寄存器（读有时走 follower，且复制有滞后），容易被抓到线性化失败/RYW 失败
+python mini_jepsen.py --scenario register-weak --clients 8 --duration 5 --nemesis lag,route
+# 场景2：强一致寄存器（加锁 + 只读 leader），应全部通过
+python mini_jepsen.py --scenario register-strong --clients 8 --duration 5
+# 场景3：银行转账（弱：无事务保护，易丢失更新）
+python mini_jepsen.py --scenario bank-weak --clients 8 --duration 5
+# 场景4：银行转账（强：加全局锁）
+python mini_jepsen.py --scenario bank-strong --clients 8 --duration 5
+```
+
+## 总结
+
+**不要相信，要验证**：把**不变式**转为**可机检**的历史与检查器

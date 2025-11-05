@@ -1,0 +1,353 @@
+---
+title: "分布式数据库开发"
+subtitle: "第5讲：分布式查询"
+author: "叶鸿"
+date: "2025-10-22"
+lang: zh-CN
+format:
+  revealjs:
+    theme: [default]
+    slide-number: true
+    toc: false
+    overview: true
+    transition: slide
+    code-line-numbers: true
+    preview-links: auto
+    chalkboard: true
+mermaid-format: svg
+---
+
+## 本讲要回答什么？
+
+- **目标**：在分布式环境中**高效**执行查询  
+- **策略**：分布式 **JOIN**（本地化/广播/重分区）、**谓词/投影下推**、**部分聚合**  
+- **计划**：用**简易代价模型**做策略选择  
+- **实现**：动手写一个**分布式查询器**
+- **本质**：**移动计算而非数据**
+
+## 与上几讲的衔接
+- 已经学过**分区与分片**（Range/Hash/复合）、热点与再均衡  
+- 这次从**查询执行**视角：  
+  - 分片键对齐 → 本地化 JOIN
+  - 键不对齐/大小悬殊 → 广播或重分区
+  - 选择性高 → 谓词下推能“瘦身”
+
+# 系统模型与算子
+
+## （最小）系统模型
+- **Coordinator（协调者）**：解析 SQL、生成计划、下发子任务、汇总结果  
+- **Executors（执行者）**：每个节点持有**若干分片**（Region/Tablet），执行本地算子  
+- **数据放置**：Hash/Range 分片，副本若干；只读演示可忽略副本一致性
+
+## 系统模型图示
+
+```{mermaid}
+flowchart LR
+  subgraph ShardA[节点A]
+    SA1[(分片A1)] -->|Scan/Filter| aF[局部结果]
+  end
+  subgraph ShardB[节点B]
+    SB1[(分片B1)] --> bF[局部结果]
+  end
+  subgraph ShardC[节点C]
+    SC1[(分片C1)] --> cF[局部结果]
+  end
+  C[Coordinator] --> SA1
+  C --> SB1
+  C --> SC1
+  aF --> C
+  bF --> C
+  cF --> C
+```
+
+## 用到的分布式算子
+
+* **Scan(Filter, Project) 下推**：只拉需要的行与列
+* **Broadcast**：把“小表/中间结果”复制到所有相关分片
+* **Repartition(Exchange)**：按键哈希重分区，便于等值 JOIN/聚合
+* **LocalAggregate / PartialAggregate** → **GlobalAggregate**
+* **Gather**：把分布式结果拉回协调者（或流式输出）
+
+# 分布式 JOIN 的三条路
+
+## 本地化 JOIN {.smaller}
+
+- Co-located / Partition-wise
+- **条件**：两表按**同一键与边界**分片（或可映射对齐）
+- **代价**：最低，无需网络重分发
+- **策略**：各分片**本地执行** JOIN，再汇总
+
+```{mermaid}
+flowchart LR
+  A1["A表@Shard1(k=x)"]-->J1[Local Join]
+  B1["B表@Shard1(k=x)"]-->J1
+  A2["A表@Shard2(k=y)"]-->J2[Local Join]
+  B2["B表@Shard2(k=y)"]-->J2
+  J1-->G[Gather]
+  J2-->G
+```
+
+## 2) 广播 JOIN {.smaller}
+
+- Broadcast Join
+- **条件**：一大一小；**小表可复制**
+- **做法**：把“小表”广播到每个持有“大表分片”的节点，再本地 JOIN
+- **代价**：广播网络费用一次；执行期**零重分区**
+
+```{mermaid}
+flowchart LR
+  Small[小表S]-->|Broadcast| N1
+  Small-->|Broadcast| N2
+  Big1[大表分片1]-->J1[Local Join]
+  Big2[大表分片2]-->J2[Local Join]
+  N1-->J1
+  N2-->J2
+  J1-->G[Gather]
+  J2-->G
+```
+
+## 重分区 JOIN {.smaller}
+
+- Repartition / Shuffle Join
+- **条件**：两表都不小且**分片键不对齐**
+- **做法**：按 JOIN 键对两边**同时重分区**，相同键路由到同一目标分区
+- **代价**：双向网络**最重**；但**通用**
+
+```{mermaid}
+flowchart LR
+  A[A表]-->|"Hash(k)"| EX1[(Exchange A)]
+  B[B表]-->|"Hash(k)"| EX2[(Exchange B)]
+  EX1-->J1[Join分区1]
+  EX2-->J1
+  EX1-->J2[Join分区2]
+  EX2-->J2
+  J1-->G[Gather]
+  J2-->G
+```
+
+# 优化方法
+
+## 谓词 & 投影下推
+
+* **目标**：尽量在**本地分片**就裁剪行与列，以减少网络
+* **注意**：非确定性/UDF 需谨慎，可能阻碍重写与下推
+* **示例**：
+
+```sql
+-- 好：可下推的范围/等值谓词
+SELECT user_id, amount
+FROM orders
+WHERE tenant_id = 42 AND order_date >= '2025-10-01' AND order_date < '2025-11-01';
+
+-- 易阻塞下推：复杂函数/隐式类型转换
+WHERE date_trunc('month', order_date) = '2025-10-01'::date
+```
+
+## 部分聚合
+
+* **做法**：各分片先做 `GROUP BY k, SUM(x)` 的**局部聚合**；协调者再做一次**全局聚合**
+* **收益**：**网络传输量≈分组数**而不是原始行数
+* **陷阱**：**非可结合函数**（如 `MEDIAN`）需特殊处理或改写为近似方案
+
+## 代价模型
+
+```text
+TotalCost = Σ(ScanCost_i + CPUCost_i) + NetCost
+ScanCost  ≈ rows_scanned * row_width / disk_or_mem_bw
+CPUCost   ≈ rows_processed * op_cost (filter/hash/compare)
+NetCost   ≈ bytes_sent / net_bw  +  RTT_penalty * exchanges
+```
+
+* **广播**：若 `size(S) * #targets  << size(repartition(A))+size(repartition(B))`
+* **本地化**：若**分片键对齐**，或可重分到同键
+* **重分区**：默认兜底，注意**并行度**与**倾斜**（热键）
+
+## 选择性与行数估计
+
+* 利用**分区级统计**：过滤前估计行数
+* 估计误差，做到**自适应执行**：溢出阈值触发**策略切换**（例如从广播改为重分区）
+
+# 分布式查询器
+
+## 功能目标
+
+* **扫描/过滤/投影**：在分片本地执行
+* **三种 JOIN 策略**：本地化、广播、重分区（等值）
+* **部分聚合**：`GROUP BY k, SUM(x)`
+* **简易代价器**：基于大小/选择性的规则选择
+* **路由**：Hash(`tenant_id`) → 3 个节点示例
+
+## 数据布局
+
+```python
+# 逻辑：orders(tenant_id, user_id, amount, ts)
+#      users(tenant_id, user_id, tier)
+# 分片：hash(tenant_id) 到 A/B/C 三节点
+```
+
+## 协调者：策略选择伪码
+
+```python
+def choose_join_strategy(stats_A, stats_B, join_key, small_threshold_mb=50):
+    if colocated_by(join_key):          # 两表分片键一致且边界对齐
+        return "LOCAL"
+    if stats_B.size_mb <= small_threshold_mb:
+        return "BROADCAST_B"
+    if stats_A.size_mb <= small_threshold_mb:
+        return "BROADCAST_A"
+    return "REPARTITION"
+```
+
+## 执行节点：本地算子伪码
+
+```python
+def local_scan(table, pred, cols):
+    # 返回过滤后的列裁剪数据块（列式或行式皆可）
+    ...
+
+def local_join(blockA, blockB, on_key):
+    # 简化版哈希连接
+    ...
+
+def partial_agg(block, key, val, op="sum"):
+    # defaultdict 累加
+    ...
+```
+
+## 重分区与广播伪码
+
+```python
+def repartition(block, key, P):
+    # 将 block 以 hash(key)%P 打散为 P 个子分区
+    ...
+
+def broadcast(small_table_blocks, targets):
+    for t in targets:
+        send_to(t, small_table_blocks)
+```
+
+## 端到端执行
+
+例子采用按租户求近 30 天消费
+
+```python
+# SELECT tenant_id, SUM(amount)
+# FROM orders o JOIN users u USING(tenant_id, user_id)
+# WHERE ts>=:t0 AND ts<:t1 AND u.tier='gold'
+# GROUP BY tenant_id;
+
+def run_query(t0, t1):
+    # 1) 让每个节点下推 scan/filter/project
+    partialA = rpc_all(lambda ex: ex.local_scan("orders",
+                        pred=lambda r: t0<=r.ts<t1, cols=["tenant_id","user_id","amount"]))
+    partialB = rpc_all(lambda ex: ex.local_scan("users",
+                        pred=lambda r: r.tier=="gold", cols=["tenant_id","user_id"]))
+
+    # 2) 选择 JOIN 策略
+    strat = choose_join_strategy(stats(partialA), stats(partialB), join_key=("tenant_id","user_id"))
+
+    if strat=="LOCAL":
+        joined = rpc_all(lambda ex: ex.local_join(partialA[ex], partialB[ex], ("tenant_id","user_id")))
+        parts = rpc_all(lambda ex: ex.partial_agg(joined[ex], key="tenant_id", val="amount"))
+    elif strat.startswith("BROADCAST"):
+        small = partialB if strat=="BROADCAST_B" else partialA
+        large = partialA if strat=="BROADCAST_B" else partialB
+        rpc_all(lambda ex: broadcast(small, targets=[ex]))
+        joined = rpc_all(lambda ex: ex.local_join(large[ex], small, ("tenant_id","user_id")))
+        parts  = rpc_all(lambda ex: ex.partial_agg(joined[ex], "tenant_id", "amount"))
+    else:  # REPARTITION
+        A_shuf = rpc_all(lambda ex: repartition(partialA[ex], ("tenant_id","user_id"), P=cluster_size()))
+        B_shuf = rpc_all(lambda ex: repartition(partialB[ex], ("tenant_id","user_id"), P=cluster_size()))
+        # 以目标分区合并并本地 join + 部分聚合
+        parts = rpc_all(lambda ex: local_join_then_agg(A_shuf.for_dest(ex), B_shuf.for_dest(ex),
+        ("tenant_id","user_id"), key="tenant_id", val="amount"))
+
+    # 3) 协调者做全局聚合
+    return global_merge(parts)  # sum by tenant_id
+```
+
+## 计划可视化
+
+```{mermaid}
+flowchart TB
+  subgraph Pushdown[下推阶段]
+    OScan[orders: Scan+Filter+Project] --> |
+      tenant_id,user_id,amount | A[节点A]
+    UScan[users: Scan+Filter+Project]  --> |
+      tenant_id,user_id | A
+  end
+  subgraph Strategy[策略]
+    S1["LOCAL/BROADCAST/REPARTITION 决策"]
+  end
+  A --> S1 --> P[Partial Aggregates] --> G["Global Merge(SUM)"]
+```
+
+# 实验与作业
+
+## 实验A：三种 JOIN 策略的代价对比
+
+* 构造：`|users|` 10万、`|orders|` 1000万，选择性 1%、10%、50%
+* 观察：不同策略下**网络字节、p95 延迟**
+* 期望：小表广播在 1%–10% 选择性下优于重分区；键对齐时本地化最优
+
+## 实验B：谓词下推的收益
+
+* 关掉下推 vs 打开下推 → 记录**扫描行数、传输字节、时间**
+* 演示：函数谓词（`date_trunc`）阻断下推带来的**显著劣化**
+
+## 实验C：倾斜与热键
+
+* 让 1% 的键承载 50% 行 → 观察重分区后的**倾斜分桶**
+* 缓解：**盐化（salting）**键或**倾斜键专用广播**（只广播热点子集）
+
+# 设计与调优
+
+## 选型与计划生成
+
+* **优先本地化 JOIN**（分片键对齐/可对齐）
+* **小表广播**阈值：按**大小×目标数**与**双向重分区代价**比较
+* **选择性优先**：大胆下推过滤/投影/部分聚合
+* **自适应执行**：估计偏差大时允许**运行期切换策略**
+* **监控**：每算子**输入/输出行数与字节**、分桶度量（倾斜）、网络 Exchange 次数
+
+## 反模式
+
+* 忽略分区裁剪，导致**全表扫描**
+* 盲目重分区，网络成为瓶颈
+* 把**UDF/非确定性函数**塞在过滤条件前面，阻断重写与下推
+* 在**热点键**上做重分区但不做倾斜治理
+
+# 课堂练习
+
+## 策略选择
+
+A 表 5GB，B 表 50MB，等值 JOIN，双方选择性 10%。应该选？
+
+
+## 可视化计划
+
+画出“`users (小)` JOIN `orders (大)`，`WHERE users.tier='gold'`”在**广播**与**重分区**两种策略下的数据流箭头。
+
+## 推导代价
+
+给出 `NetCost ≈ bytes_sent / net_bw + RTT * exchanges` 的估算方法。解释为何“**部分聚合**”能显著降低 `bytes_sent`。
+
+# 扩展与展望
+
+## 更进一步
+
+* **多阶段重分区**（大规模 GROUP BY 的分层聚合）
+* **连接重排序**（基于统计与代价）
+* **列存格式/编码**（扫描更快、网络更省）
+* **向量化执行**（批处理算子）
+
+## 参考实践
+
+* 优化器 `rule-based` → `cost-based` 的演化
+* 实际系统对**倾斜**与**自适应执行**的处理（探测 + 旁路）
+
+## 总结
+
+* **策略**：本地化、广播、重分区
+* **方法**：下推、部分聚合、代价选择
+* **实践**：移动计算而非数据

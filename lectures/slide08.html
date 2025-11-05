@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<script src="slide08_files/libs/clipboard/clipboard.min.js"></script>
+<script src="slide08_files/libs/quarto-html/tabby.min.js"></script>
+<script src="slide08_files/libs/quarto-html/popper.min.js"></script>
+<script src="slide08_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="slide08_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="slide08_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="slide08_files/libs/quarto-html/quarto-syntax-highlighting-ea385d0e468b0dd5ea5bf0780b1290d9.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.7.33">
+
+  <meta name="author" content="叶鸿">
+  <meta name="dcterms.date" content="2025-11-05">
+  <title>分布式数据库开发</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="slide08_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="slide08_files/libs/revealjs/dist/reveal.css">
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="slide08_files/libs/revealjs/dist/theme/quarto-f563837468303362081e247dddd440d0.css">
+  <link href="slide08_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="slide08_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="slide08_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="slide08_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="slide08_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="slide08_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <script src="slide08_files/libs/quarto-diagram/mermaid-postprocess-shim.js"></script>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">分布式数据库开发</h1>
+  <p class="subtitle">第7讲：验证与可靠性</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+叶鸿 
+</div>
+</div>
+</div>
+
+  <p class="date">2025-11-05</p>
+</section>
+<section>
+<section id="导入与学习目标" class="title-slide slide level1 center">
+<h1>导入与学习目标</h1>
+
+</section>
+<section id="本讲关键词与目标" class="slide level2 smaller">
+<h2>本讲关键词与目标</h2>
+<ul>
+<li><strong>关键词</strong>：Jepsen、线性一致性、可串行化、故障注入、历史重放、检查器、不变式</li>
+<li><strong>你将学到</strong>：
+<ol type="1">
+<li>如何<strong>定义正确性</strong>：安全性与活性、一致性模型与事务异常<br>
+</li>
+<li>如何<strong>设计验证</strong>：工作负载生成、故障注入、历史记录与检查器<br>
+</li>
+<li>搭建<strong>最小验证器</strong>，并读懂 Jepsen 风格的报告</li>
+</ol></li>
+</ul>
+</section></section>
+<section>
+<section id="正确性从哪里来" class="title-slide slide level1 center">
+<h1>正确性从哪里来？</h1>
+
+</section>
+<section id="安全性-活性" class="slide level2">
+<h2>安全性 &amp; 活性</h2>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 761.671875 70" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-1" height="192">
+<style>#mermaid-figure-1{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-1 .error-icon{fill:#552222;}#mermaid-figure-1 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-1 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-1 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-1 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-1 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-1 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-1 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-1 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-1 .marker.cross{stroke:#333333;}#mermaid-figure-1 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-1 p{margin:0;}#mermaid-figure-1 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-1 .cluster-label text{fill:#333;}#mermaid-figure-1 .cluster-label span{color:#333;}#mermaid-figure-1 .cluster-label span p{background-color:transparent;}#mermaid-figure-1 .label text,#mermaid-figure-1 span{fill:#333;color:#333;}#mermaid-figure-1 .node rect,#mermaid-figure-1 .node circle,#mermaid-figure-1 .node ellipse,#mermaid-figure-1 .node polygon,#mermaid-figure-1 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-1 .rough-node .label text,#mermaid-figure-1 .node .label text{text-anchor:middle;}#mermaid-figure-1 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-1 .node .label{text-align:center;}#mermaid-figure-1 .node.clickable{cursor:pointer;}#mermaid-figure-1 .arrowheadPath{fill:#333333;}#mermaid-figure-1 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-1 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-1 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-1 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-1 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-1 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-1 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-1 .cluster text{fill:#333;}#mermaid-figure-1 .cluster span{color:#333;}#mermaid-figure-1 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-1 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-1 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647425_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647425_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647425_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647425_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307647425_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307647425_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid-1762307647425_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_A_B_0" d="M231.094,35L235.26,35C239.427,35,247.76,35,254.01,35C260.26,35,264.427,35,267.927,35C271.427,35,274.26,35,275.677,35L277.094,35"></path><path marker-end="url(#mermaid-1762307647425_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_B_C_1" d="M456.188,35L463.021,35C469.854,35,483.521,35,493.771,35C504.021,35,510.854,35,517.021,35C523.188,35,528.688,35,531.438,35L534.188,35"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g transform="translate(497.1875, 35)" class="edgeLabel"><g transform="translate(-16, -12)" class="label"><foreignobject height="24" width="32">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+验证
+</p>
+</span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(119.546875, 35)" id="flowchart-A-0" class="node default"><rect height="54" width="223.09375" y="-27" x="-111.546875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-81.546875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="163.09375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+规范: 不变式/进度条件
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(368.640625, 35)" id="flowchart-B-1" class="node default"><rect height="54" width="175.09375" y="-27" x="-87.546875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-57.546875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="115.09375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+实现: 算法/系统
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(645.9296875, 35)" id="flowchart-C-3" class="node default"><rect height="54" width="215.484375" y="-27" x="-107.7421875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-77.7421875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="155.484375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+证据: 实验/模型/证明
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<ul>
+<li><p><strong>安全性（Safety）</strong>：坏事永不发生。如</p>
+<ul>
+<li>“余额永不为负”</li>
+</ul></li>
+<li><p><strong>活性（Liveness）</strong>：好事最终发生。如</p>
+<ul>
+<li>“提交最终可见”</li>
+<li>“系统不永久阻塞”</li>
+</ul></li>
+</ul>
+</section>
+<section id="不变式驱动的思考" class="slide level2">
+<h2>不变式驱动的思考</h2>
+<ul>
+<li>不变式（Invariant）是在任意并发/故障情况下，业务状态必须始终满足的规则</li>
+<li>例：转账系统的<strong>总额守恒</strong>、唯一键不重复、时间戳单调、全局顺序与去重</li>
+<li>验证要点：<strong>可观测、可检查</strong>，能用<strong>历史记录</strong>自动判断“坏事是否发生”</li>
+</ul>
+</section></section>
+<section>
+<section id="一致性模型" class="title-slide slide level1 center">
+<h1>一致性模型</h1>
+
+</section>
+<section id="一致性层次" class="slide level2">
+<h2>一致性层次</h2>
+<ul>
+<li>“一致性”可以分成<strong>操作级</strong>（单对象）与<strong>事务级</strong>（会话）两条主线，另补充一条以 <strong>SI / MAV</strong> 为代表的工程常见隔离谱系。<br>
+</li>
+<li>不同主线<strong>不可简单横向比较</strong>。</li>
+<li>同名术语在不同系统中实现<strong>有差异</strong>。</li>
+</ul>
+</section>
+<section id="操作级一致性谱系图" class="slide level2">
+<h2>操作级一致性谱系图</h2>
+<ul>
+<li>语义从强到弱</li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 1130.109375 70" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-10" height="192">
+<style>#mermaid-figure-10{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-10 .error-icon{fill:#552222;}#mermaid-figure-10 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-10 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-10 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-10 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-10 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-10 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-10 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-10 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-10 .marker.cross{stroke:#333333;}#mermaid-figure-10 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-10 p{margin:0;}#mermaid-figure-10 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-10 .cluster-label text{fill:#333;}#mermaid-figure-10 .cluster-label span{color:#333;}#mermaid-figure-10 .cluster-label span p{background-color:transparent;}#mermaid-figure-10 .label text,#mermaid-figure-10 span{fill:#333;color:#333;}#mermaid-figure-10 .node rect,#mermaid-figure-10 .node circle,#mermaid-figure-10 .node ellipse,#mermaid-figure-10 .node polygon,#mermaid-figure-10 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-10 .rough-node .label text,#mermaid-figure-10 .node .label text{text-anchor:middle;}#mermaid-figure-10 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-10 .node .label{text-align:center;}#mermaid-figure-10 .node.clickable{cursor:pointer;}#mermaid-figure-10 .arrowheadPath{fill:#333333;}#mermaid-figure-10 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-10 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-10 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-10 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-10 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-10 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-10 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-10 .cluster text{fill:#333;}#mermaid-figure-10 .cluster span{color:#333;}#mermaid-figure-10 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-10 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-10 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648651_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648651_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648651_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648651_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307648651_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307648651_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid-1762307648651_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SS_L_0" d="M195.156,35L199.323,35C203.49,35,211.823,35,218.073,35C224.323,35,228.49,35,231.99,35C235.49,35,238.323,35,239.74,35L241.156,35"></path><path marker-end="url(#mermaid-1762307648651_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_L_Seq_1" d="M392.844,35L397.01,35C401.177,35,409.51,35,415.76,35C422.01,35,426.177,35,429.677,35C433.177,35,436.01,35,437.427,35L438.844,35"></path><path marker-end="url(#mermaid-1762307648651_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_Seq_Causal_2" d="M578.422,35L582.589,35C586.755,35,595.089,35,601.339,35C607.589,35,611.755,35,615.255,35C618.755,35,621.589,35,623.005,35L624.422,35"></path><path marker-end="url(#mermaid-1762307648651_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_Causal_PRAM_3" d="M734.75,35L738.917,35C743.083,35,751.417,35,757.667,35C763.917,35,768.083,35,771.583,35C775.083,35,777.917,35,779.333,35L780.75,35"></path><path marker-end="url(#mermaid-1762307648651_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_PRAM_RYW_4" d="M889.656,35L893.823,35C897.99,35,906.323,35,912.573,35C918.823,35,922.99,35,926.49,35C929.99,35,932.823,35,934.24,35L935.656,35"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(101.578125, 35)" id="flowchart-SS-0" class="node default"><rect height="54" width="187.15625" y="-27" x="-93.578125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-63.578125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="127.15625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Strict Serializable
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(319, 35)" id="flowchart-L-1" class="node default"><rect height="54" width="147.6875" y="-27" x="-73.84375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-43.84375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="87.6875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Linearizable
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(510.6328125, 35)" id="flowchart-Seq-3" class="node default"><rect height="54" width="135.578125" y="-27" x="-67.7890625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-37.7890625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="75.578125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Sequential
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(681.5859375, 35)" id="flowchart-Causal-5" class="node default"><rect height="54" width="106.328125" y="-27" x="-53.1640625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-23.1640625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="46.328125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Causal
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(837.203125, 35)" id="flowchart-PRAM-7" class="node default"><rect height="54" width="104.90625" y="-27" x="-52.453125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-22.453125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="44.90625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+P-RAM
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(1030.8828125, 35)" id="flowchart-RYW-9" class="node default"><rect height="54" width="182.453125" y="-27" x="-91.2265625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-61.2265625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="122.453125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Read-Your-Writes
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<ul>
+<li>讨论对象：如
+<ul>
+<li>“读写寄存器（register）”</li>
+<li>“KV 的单键 put/get”</li>
+</ul></li>
+</ul>
+</section>
+<section id="操作级一致性谱系" class="slide level2">
+<h2>操作级一致性谱系</h2>
+<ul>
+<li><p><strong>Strict Serializable（严格可串行化）</strong></p>
+<ul>
+<li>把<strong>真实时间顺序</strong>纳入约束，在单对象读写下与 <strong>Linearizable</strong> 无区别。</li>
+</ul></li>
+<li><p><strong>Linearizable（线性一致性）</strong></p>
+<ul>
+<li>每次操作在调用-返回之间某个<strong>瞬时点</strong>生效；若 A 的返回先于 B 的调用，则 A 先于 B。</li>
+</ul></li>
+<li><p><strong>Sequential（顺序一致性）</strong></p>
+<ul>
+<li>仅保持<strong>每个客户端的程序次序</strong>，可违反真实时间顺序。</li>
+</ul></li>
+</ul>
+</section>
+<section id="操作级一致性谱系续" class="slide level2">
+<h2>操作级一致性谱系（续）</h2>
+<ul>
+<li><p><strong>Causal（因果一致性）</strong></p>
+<ul>
+<li>保证 <strong>happens-before</strong> 关系的可见性（因在前，果在后），对并发事件无全序。</li>
+</ul></li>
+<li><p><strong>PRAM（Pipelined RAM，流水线 RAM）</strong></p>
+<ul>
+<li>每个客户端<strong>自己发出的写</strong>对所有人<strong>顺序一致</strong>，不同客户端之间的写可见顺序不一致。</li>
+</ul></li>
+<li><p><strong>Read-Your-Writes（会话：读己之写）</strong></p>
+<ul>
+<li>同一会话里，后续读能看到自己先前的写，但对他人的写无保证。</li>
+</ul></li>
+</ul>
+</section>
+<section id="事务隔离级别谱系图" class="slide level2">
+<h2>事务隔离级别谱系图</h2>
+<ul>
+<li>讨论对象：<strong>多对象事务</strong>与 SQL 隔离级别。语义从强到弱：</li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 1388.390625 194" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-9" height="192">
+<style>#mermaid-figure-9{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-9 .error-icon{fill:#552222;}#mermaid-figure-9 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-9 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-9 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-9 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-9 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-9 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-9 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-9 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-9 .marker.cross{stroke:#333333;}#mermaid-figure-9 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-9 p{margin:0;}#mermaid-figure-9 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-9 .cluster-label text{fill:#333;}#mermaid-figure-9 .cluster-label span{color:#333;}#mermaid-figure-9 .cluster-label span p{background-color:transparent;}#mermaid-figure-9 .label text,#mermaid-figure-9 span{fill:#333;color:#333;}#mermaid-figure-9 .node rect,#mermaid-figure-9 .node circle,#mermaid-figure-9 .node ellipse,#mermaid-figure-9 .node polygon,#mermaid-figure-9 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-9 .rough-node .label text,#mermaid-figure-9 .node .label text{text-anchor:middle;}#mermaid-figure-9 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-9 .node .label{text-align:center;}#mermaid-figure-9 .node.clickable{cursor:pointer;}#mermaid-figure-9 .arrowheadPath{fill:#333333;}#mermaid-figure-9 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-9 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-9 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-9 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-9 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-9 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-9 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-9 .cluster text{fill:#333;}#mermaid-figure-9 .cluster span{color:#333;}#mermaid-figure-9 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-9 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-9 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648512_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648512_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648512_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648512_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307648512_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307648512_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid-1762307648512_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_TSS_Ser_0" d="M195.156,97L199.323,97C203.49,97,211.823,97,218.073,97C224.323,97,228.49,97,231.99,97C235.49,97,238.323,97,239.74,97L241.156,97"></path><path marker-end="url(#mermaid-1762307648512_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_Ser_RR_1" d="M366.952,70L374.694,65.833C382.437,61.667,397.921,53.333,408.144,49.167C418.367,45,423.328,45,427.622,45C431.917,45,435.544,45,437.358,45L439.172,45"></path><path marker-end="url(#mermaid-1762307648512_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_Ser_SI_2" d="M358.86,124L367.951,129.833C377.042,135.667,395.224,147.333,406.399,153.167C417.573,159,421.74,159,425.24,159C428.74,159,431.573,159,432.99,159L434.406,159"></path><path marker-end="url(#mermaid-1762307648512_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_RR_CS_3" d="M623.25,37.485L628.211,37.07C633.172,36.656,643.094,35.828,652.494,35.414C661.895,35,670.773,35,678.986,35C687.198,35,694.743,35,698.516,35L702.289,35"></path><path marker-end="url(#mermaid-1762307648512_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_RR_MAV_4" d="M595.417,72L605.017,76.167C614.617,80.333,633.816,88.667,648.957,94.917C664.098,101.167,675.181,105.333,685.64,109.265C696.099,113.197,705.933,116.895,710.851,118.744L715.768,120.592"></path><path marker-end="url(#mermaid-1762307648512_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SI_MAV_5" d="M628.016,159L632.182,159C636.349,159,644.682,159,650.932,158.849C657.182,158.699,661.349,158.397,664.851,158.144C668.352,157.891,671.189,157.686,672.608,157.583L674.026,157.481"></path><path marker-end="url(#mermaid-1762307648512_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_CS_RC_6" d="M876.367,35L885.246,35C894.125,35,911.883,35,926.151,37.917C940.42,40.833,951.2,46.667,961.393,52.183C971.586,57.699,981.193,62.898,985.996,65.497L990.799,68.096"></path><path marker-end="url(#mermaid-1762307648512_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_MAV_RC_7" d="M904.641,149L908.807,149C912.974,149,921.307,149,930.064,146.917C938.821,144.833,948.001,140.667,956.575,136.776C965.148,132.884,973.114,129.269,977.097,127.461L981.08,125.653"></path><path marker-end="url(#mermaid-1762307648512_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_RC_RU_8" d="M1133.781,97L1137.948,97C1142.115,97,1150.448,97,1156.698,97C1162.948,97,1167.115,97,1170.615,97C1174.115,97,1176.948,97,1178.365,97L1179.781,97"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(101.578125, 97)" id="flowchart-TSS-0" class="node default"><rect height="54" width="187.15625" y="-27" x="-93.578125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-63.578125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="127.15625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Strict Serializable
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(316.78125, 97)" id="flowchart-Ser-1" class="node default"><rect height="54" width="143.25" y="-27" x="-71.625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-41.625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="83.25">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Serializable
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(533.2109375, 45)" id="flowchart-RR-3" class="node default"><rect height="54" width="180.078125" y="-27" x="-90.0390625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-60.0390625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="120.078125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Repeatable Read
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(533.2109375, 159)" id="flowchart-SI-5" class="node default"><rect height="54" width="189.609375" y="-27" x="-94.8046875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-64.8046875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="129.609375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Snapshot Isolation
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(791.328125, 35)" id="flowchart-CS-7" class="node default"><rect height="54" width="170.078125" y="-27" x="-85.0390625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-55.0390625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="110.078125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Cursor Stability
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(791.328125, 149)" id="flowchart-MAV-9" class="node default"><rect height="54" width="226.625" y="-27" x="-113.3125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-83.3125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="166.625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Monotonic Atomic View
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(1044.2109375, 97)" id="flowchart-RC-13" class="node default"><rect height="54" width="179.140625" y="-27" x="-89.5703125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-59.5703125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="119.140625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Read Committed
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(1282.0859375, 97)" id="flowchart-RU-17" class="node default"><rect height="54" width="196.609375" y="-27" x="-98.3046875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-68.3046875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="136.609375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Read Uncommitted
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="事务隔离级别谱系" class="slide level2">
+<h2>事务隔离级别谱系</h2>
+<ul>
+<li><p><strong>Strict Serializable（严格可串行化）</strong></p>
+<ul>
+<li>= <strong>Serializable + 真实时间顺序</strong>（事务的“线性化”）。</li>
+</ul></li>
+<li><p><strong>Serializable（可串行化）</strong></p>
+<ul>
+<li>事务历史与某个<strong>串行顺序</strong>等价，即 Elle/Adya 图上<strong>无依赖环</strong>。</li>
+</ul></li>
+<li><p><strong>Repeatable Read（可重复读）</strong></p>
+<ul>
+<li>同一事务中重复读取同一行<strong>不变</strong>；通常仍可能有 <strong>Phantom</strong>（实现差异大：有的 RR≈SI）。</li>
+</ul></li>
+</ul>
+</section>
+<section id="事务隔离级别谱系续" class="slide level2 smaller">
+<h2>事务隔离级别谱系（续）</h2>
+<ul>
+<li><p><strong>Snapshot Isolation（SI，快照隔离）</strong></p>
+<ul>
+<li>读<strong>一致快照</strong>，写采用“首次提交者赢”（FCW），<strong>禁止脏读与不可重复读</strong>，但<strong>允许写偏差（Write Skew）</strong>。</li>
+</ul></li>
+<li><p><strong>Cursor Stability</strong></p>
+<ul>
+<li>光标当前行加短期 S 锁，比 RR 更弱，常见于 DB2 术语。</li>
+</ul></li>
+<li><p><strong>Monotonic Atomic View（MAV）</strong></p>
+<ul>
+<li>若事务看到了另一个事务的<strong>部分效果</strong>，则必须<strong>原子地看到其全部效果</strong>，且视图<strong>单调</strong>（不会倒退）。</li>
+<li>比 RC 强、比 SI 弱,用于解释“不看半边更新”的工程需求。</li>
+</ul></li>
+</ul>
+</section>
+<section id="事务隔离级别谱系续-1" class="slide level2">
+<h2>事务隔离级别谱系（续）</h2>
+<ul>
+<li><p><strong>Read Committed（读已提交）</strong></p>
+<ul>
+<li>禁止脏读；允许不可重复读、幻读、写偏差。</li>
+</ul></li>
+<li><p><strong>Read Uncommitted（读未提交）</strong></p>
+<ul>
+<li>允许脏读；最弱。</li>
+</ul></li>
+</ul>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>注记</strong></p>
+</div>
+<div class="callout-content">
+<p>不同数据库的 RR/RC 语义不尽一致。PostgreSQL 历史上的 RR 更接近 SI。</p>
+</div>
+</div>
+</div>
+</section>
+<section id="认知地图" class="slide level2">
+<h2>认知地图</h2>
+<ul>
+<li><strong>操作级</strong>：寄存器/单键读写的一致性（<strong>线性一致性</strong>是标准）。</li>
+<li><strong>事务级（SQL 线）</strong>：围绕<strong>事务调度/依赖图</strong>的异常防止。</li>
+</ul>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>重要</strong></p>
+</div>
+<div class="callout-content">
+<p>重要：<strong>Linearizable ≠ Serializable</strong>。前者针对<strong>单对象操作</strong>；后者针对<strong>多对象事务</strong>。 &gt; <strong>Strict Serializable</strong> 是二者之间的桥梁，即“事务的线性化”。</p>
+</div>
+</div>
+</div>
+</section>
+<section id="各层级阻止和允许的典型现象" class="slide level2 smaller">
+<h2>各层级阻止和允许的典型现象</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 35%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>层级</th>
+<th>阻止</th>
+<th>可能允许</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Strict Serializable</td>
+<td>所有单对象/事务异常 + 实时顺序违反</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>Linearizable</td>
+<td>旧值回读、读倒退、并发覆盖不原子</td>
+<td>不涉及多对象事务异常</td>
+</tr>
+<tr class="odd">
+<td>Sequential</td>
+<td>客户端程序次序被打乱</td>
+<td>违反真实时间顺序</td>
+</tr>
+<tr class="even">
+<td>Causal</td>
+<td>因果反转</td>
+<td>并发写顺序不一致</td>
+</tr>
+<tr class="odd">
+<td>P-RAM</td>
+<td>每客户端自身写乱序</td>
+<td>跨客户端写顺序不一致、因果缺失</td>
+</tr>
+<tr class="even">
+<td>RYW</td>
+<td>读不到自己写</td>
+<td>他人写的顺序/新鲜度无保证</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="各层级阻止和允许的典型现象续" class="slide level2 smaller">
+<h2>各层级阻止和允许的典型现象（续）</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 35%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>层级</th>
+<th>阻止</th>
+<th>可能允许</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Serializable</td>
+<td>G1/G2、写偏差、幻读</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>RR</td>
+<td>脏读、（多实现）不可重复读</td>
+<td>幻读/写偏差（实现依赖）</td>
+</tr>
+<tr class="odd">
+<td>CS</td>
+<td>脏读、部分丢失更新</td>
+<td>幻读、写偏差</td>
+</tr>
+<tr class="even">
+<td>RC</td>
+<td>脏读</td>
+<td>不可重复读、幻读、写偏差</td>
+</tr>
+<tr class="odd">
+<td>RU</td>
+<td>—</td>
+<td>脏读等全部</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>SI</strong>：阻止脏读/不可重复读，但<strong>允许写偏差</strong>； <strong>MAV</strong>：禁止“半边更新可见”，但可能仍<strong>不串行化</strong>。</p>
+</blockquote>
+</section>
+<section id="jepsen-如何验证这些层级" class="slide level2">
+<h2>Jepsen 如何验证这些层级？</h2>
+<ul>
+<li><strong>操作级链</strong>：寄存器/集合/映射 → <strong>线性化检查器</strong>（Porcupine/Knossos）。</li>
+<li><strong>事务级链</strong>：转账/订单 → <strong>Elle 依赖图</strong>（检测 <strong>rw/ww/wr</strong> 边形成的<strong>循环</strong>）。</li>
+<li><strong>会话语义</strong>：Monotonic Reads / Read-Your-Writes / Writes-Follow-Reads → <strong>会话级检查</strong>（带 session-id 的历史）。</li>
+</ul>
+</section>
+<section id="选型与声明" class="slide level2">
+<h2>选型与声明</h2>
+<ul>
+<li>若业务要求“<strong>永远读到最新</strong>”：选 <strong>Strict Serializable/Linearizable</strong>（leader 读 + 同步提交）。</li>
+<li>若目标是“<strong>强一致写</strong> + <strong>读吞吐</strong>”：多数读用 <strong>Snapshot Read（SI 视图）</strong> 或 <strong>Follower Read（有界旧）</strong>，关键路径走强一致。</li>
+<li>若“<strong>不能看到半边更新</strong>”但可接受旧：<strong>MAV</strong> 可作工程折中（例如读侧缓存/异步物化表）。</li>
+<li>对外需<strong>文档化</strong>：你提供的是哪条谱系的哪一层？<strong>阻止了哪些异常，又允许哪些？</strong></li>
+</ul>
+</section>
+<section id="用图描述事务正确性" class="slide level2">
+<h2>用图描述事务正确性</h2>
+<ul>
+<li>仅靠文字/日志难以看出“谁依赖谁、是否能串行化”</li>
+<li>把事务当作<strong>节点</strong>，把数据/版本上的<strong>依赖关系</strong>当作<strong>有向边</strong></li>
+<li>若存在某些“<strong>禁止的环</strong>”（cycle），则历史<strong>不可串行化</strong></li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 367.75 107.6875" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-8" height="192">
+<style>#mermaid-figure-8{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-8 .error-icon{fill:#552222;}#mermaid-figure-8 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-8 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-8 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-8 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-8 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-8 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-8 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-8 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-8 .marker.cross{stroke:#333333;}#mermaid-figure-8 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-8 p{margin:0;}#mermaid-figure-8 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-8 .cluster-label text{fill:#333;}#mermaid-figure-8 .cluster-label span{color:#333;}#mermaid-figure-8 .cluster-label span p{background-color:transparent;}#mermaid-figure-8 .label text,#mermaid-figure-8 span{fill:#333;color:#333;}#mermaid-figure-8 .node rect,#mermaid-figure-8 .node circle,#mermaid-figure-8 .node ellipse,#mermaid-figure-8 .node polygon,#mermaid-figure-8 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-8 .rough-node .label text,#mermaid-figure-8 .node .label text{text-anchor:middle;}#mermaid-figure-8 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-8 .node .label{text-align:center;}#mermaid-figure-8 .node.clickable{cursor:pointer;}#mermaid-figure-8 .arrowheadPath{fill:#333333;}#mermaid-figure-8 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-8 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-8 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-8 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-8 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-8 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-8 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-8 .cluster text{fill:#333;}#mermaid-figure-8 .cluster span{color:#333;}#mermaid-figure-8 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-8 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-8 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}#mermaid-figure-8 .bad>*{fill:#fff1f0!important;stroke:#cf1322!important;}#mermaid-figure-8 .bad span{fill:#fff1f0!important;stroke:#cf1322!important;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648378_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648378_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648378_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648378_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307648378_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307648378_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid-1762307648378_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_T1_T2_0" d="M39.534,49.984L50.296,45.711C61.059,41.437,82.584,32.891,98.632,28.617C114.68,24.344,125.25,24.344,135.154,24.344C145.057,24.344,154.294,24.344,158.913,24.344L163.531,24.344"></path><path marker-end="url(#mermaid-1762307648378_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_T2_T3_1" d="M200.219,24.344L210.789,24.344C221.359,24.344,242.5,24.344,258.452,26.48C274.403,28.617,285.166,32.891,295.309,36.918C305.452,40.945,314.975,44.727,319.737,46.617L324.498,48.508"></path><path marker-end="url(#mermaid-1762307648378_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_T3_T1_2" d="M328.216,62.047L317.454,66.32C306.691,70.594,285.166,79.141,261.109,83.414C237.052,87.688,210.464,87.688,183.875,87.688C157.286,87.688,130.698,87.688,112.022,85.551C93.347,83.414,82.584,79.141,72.441,75.113C62.298,71.086,52.775,67.305,48.013,65.414L43.252,63.523"></path></g><g class="edgeLabels"><g transform="translate(104.109375, 24.34375)" class="edgeLabel"><g transform="translate(-38.421875, -12)" class="label"><foreignobject height="24" width="76.84375">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+wr/ww/rw
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(263.640625, 24.34375)" class="edgeLabel"><g transform="translate(-38.421875, -12)" class="label"><foreignobject height="24" width="76.84375">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+wr/ww/rw
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(183.875, 87.6875)" class="edgeLabel"><g transform="translate(-9.0625, -12)" class="label"><foreignobject height="24" width="18.125">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+rw
+</p>
+</span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(24.34375, 56.015625)" id="flowchart-T1-0" class="node default bad"><circle cy="0" cx="0" r="16.34375" style="fill:#fff1f0 !important;stroke:#cf1322 !important" class="basic label-container"></circle><g transform="translate(-8.84375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="17.6875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+T1
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(183.875, 24.34375)" id="flowchart-T2-1" class="node default bad"><circle cy="0" cx="0" r="16.34375" style="fill:#fff1f0 !important;stroke:#cf1322 !important" class="basic label-container"></circle><g transform="translate(-8.84375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="17.6875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+T2
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(343.40625, 56.015625)" id="flowchart-T3-3" class="node default bad"><circle cy="0" cx="0" r="16.34375" style="fill:#fff1f0 !important;stroke:#cf1322 !important" class="basic label-container"></circle><g transform="translate(-8.84375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="17.6875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+T3
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="adya-依赖图的基本边" class="slide level2 smaller">
+<h2>Adya 依赖图的基本边</h2>
+<ul>
+<li><p><strong>wr（write→read）</strong>：T1 写出版本 v，T2 <strong>读到了</strong> T1 的版本</p>
+<p><em>含义：T1 必须排在 T2 之前</em></p></li>
+<li><p><strong>ww（write→write）</strong>：T1 写了 x，T2 <strong>覆盖</strong>了 x</p>
+<p><em>含义：T1 必须排在 T2 之前</em></p></li>
+<li><p><strong>rw（read→write，反依赖/anti-dependency）</strong>：T1 读到旧版 x，T2 <strong>之后</strong>写了 x（T1 没看到 T2 的写）</p>
+<p><em>含义：T1 必须排在 T2 <strong>之前</strong>，否则读将“预见未来”</em></p></li>
+</ul>
+<blockquote>
+<p><strong>串行化判定</strong>：若依赖图（wr/ww/rw 边）存在<strong>环</strong>，则<strong>不可串行化</strong>（Adya G2）</p>
+<p>G1 类异常涉及脏读/中间读等，可由 wr/ww 组合与可见性规则识别</p>
+</blockquote>
+</section>
+<section id="elle-图" class="slide level2 smaller">
+<h2>Elle 图</h2>
+<ul>
+<li><p><strong>输入</strong>：按键值（key）记录的<strong>操作历史</strong>（读/写、值/版本、时间、会话）</p></li>
+<li><p>对每个 key 构建 <strong>wr/ww/rw</strong> 局部图 → <strong>合并成全局图</strong></p></li>
+<li><p><strong>输出</strong>：若存在<strong>特定形状</strong>（环/“单环”/长叉等），报告<strong>具体异常</strong></p>
+<ul>
+<li>例如：<strong>G2-item</strong>（基于单键的 rw 环）、<strong>G-single</strong>、<strong>lost update</strong> 等</li>
+</ul></li>
+</ul>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>注记</strong></p>
+</div>
+<div class="callout-content">
+<p>Elle 直接从<strong>可观测操作</strong>还原依赖关系，<strong>不需要内部锁信息</strong></p>
+</div>
+</div>
+</div>
+</section>
+<section id="例-1丢失更新lost-update" class="slide level2">
+<h2>例 1：丢失更新（Lost Update）</h2>
+<ul>
+<li><strong>场景</strong>：<code>x=0</code> 初始，两事务并发把 <code>x := x+1</code>（先读再写）</li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="sequence" role="graphics-document document" viewbox="-50 -10 650 496" style="; display: block; margin: auto auto auto auto" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-7" height="480">
+<g><rect class="actor actor-bottom" ry="3" rx="3" name="DB" height="65" width="150" stroke="#666" fill="#eaeaea" y="410" x="400"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="442.5" x="475"><tspan dy="0" x="475">DB</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="T2" height="65" width="150" stroke="#666" fill="#eaeaea" y="410" x="200"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="442.5" x="275"><tspan dy="0" x="275">T2</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="T1" height="65" width="150" stroke="#666" fill="#eaeaea" y="410" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="442.5" x="75"><tspan dy="0" x="75">T1</tspan></text></g><g><line name="DB" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="410" x2="475" y1="5" x1="475" id="actor2"></line><g id="root-2"><rect class="actor actor-top" ry="3" rx="3" name="DB" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="400"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="475"><tspan dy="0" x="475">DB</tspan></text></g></g><g><line name="T2" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="410" x2="275" y1="5" x1="275" id="actor1"></line><g id="root-1"><rect class="actor actor-top" ry="3" rx="3" name="T2" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="200"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="275"><tspan dy="0" x="275">T2</tspan></text></g></g><g><line name="T1" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="410" x2="75" y1="5" x1="75" id="actor0"></line><g id="root-0"><rect class="actor actor-top" ry="3" rx="3" name="T1" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="75"><tspan dy="0" x="75">T1</tspan></text></g></g>
+<style>#mermaid-figure-7{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-7 .error-icon{fill:#552222;}#mermaid-figure-7 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-7 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-7 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-7 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-7 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-7 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-7 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-7 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-7 .marker.cross{stroke:#333333;}#mermaid-figure-7 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-7 p{margin:0;}#mermaid-figure-7 .actor{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;}#mermaid-figure-7 text.actor>tspan{fill:black;stroke:none;}#mermaid-figure-7 .actor-line{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);}#mermaid-figure-7 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#333;}#mermaid-figure-7 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#333;}#mermaid-figure-7 #mermaid-figure-7-arrowhead path{fill:#333;stroke:#333;}#mermaid-figure-7 .sequenceNumber{fill:white;}#mermaid-figure-7 #mermaid-figure-7-sequencenumber{fill:#333;}#mermaid-figure-7 #mermaid-figure-7-crosshead path{fill:#333;stroke:#333;}#mermaid-figure-7 .messageText{fill:#333;stroke:none;}#mermaid-figure-7 .labelBox{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;}#mermaid-figure-7 .labelText,#mermaid-figure-7 .labelText>tspan{fill:black;stroke:none;}#mermaid-figure-7 .loopText,#mermaid-figure-7 .loopText>tspan{fill:black;stroke:none;}#mermaid-figure-7 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);}#mermaid-figure-7 .note{stroke:#aaaa33;fill:#fff5ad;}#mermaid-figure-7 .noteText,#mermaid-figure-7 .noteText>tspan{fill:black;stroke:none;}#mermaid-figure-7 .activation0{fill:#f4f4f4;stroke:#666;}#mermaid-figure-7 .activation1{fill:#f4f4f4;stroke:#666;}#mermaid-figure-7 .activation2{fill:#f4f4f4;stroke:#666;}#mermaid-figure-7 .actorPopupMenu{position:absolute;}#mermaid-figure-7 .actorPopupMenuPanel{position:absolute;fill:#ECECFF;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#mermaid-figure-7 .actor-man line{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;}#mermaid-figure-7 .actor-man circle,#mermaid-figure-7 line{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;stroke-width:2px;}#mermaid-figure-7 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g></g><defs><symbol height="24" width="24" id="mermaid-figure-7-computer"><path d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z" transform="scale(.5)"></path></symbol></defs><defs><symbol clip-rule="evenodd" fill-rule="evenodd" id="mermaid-figure-7-database"><path d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z" transform="scale(.5)"></path></symbol></defs><defs><symbol height="24" width="24" id="mermaid-figure-7-clock"><path d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z" transform="scale(.5)"></path></symbol></defs><defs><marker orient="auto-start-reverse" markerheight="12" markerwidth="12" markerunits="userSpaceOnUse" refy="5" refx="7.9" id="mermaid-figure-7-arrowhead"><path d="M -1 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker refy="4.5" refx="4" orient="auto" markerheight="8" markerwidth="15" id="mermaid-figure-7-crosshead"><path style="stroke-dasharray: 0, 0;" d="M 1,2 L 6,7 M 6,2 L 1,7" stroke-width="1pt" stroke="#000000" fill="none"></path></marker></defs><defs><marker orient="auto" markerheight="28" markerwidth="20" refy="7" refx="15.5" id="mermaid-figure-7-filled-head"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker orient="auto" markerheight="40" markerwidth="60" refy="15" refx="15" id="mermaid-figure-7-sequencenumber"><circle r="6" cy="15" cx="15"></circle></marker></defs><g><rect class="note" height="39" width="250" stroke="#666" fill="#EDF2AE" y="75" x="50"></rect><text style="font-size: 16px; font-weight: 400;" dy="1em" class="noteText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="80" x="175"><tspan x="175">初始 x=0</tspan></text></g><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="129" x="274">read(x)=0</text><line style="fill: none;" marker-start="url(#mermaid-figure-7-sequencenumber)" marker-end="url(#mermaid-figure-7-arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="160" x2="471" y1="160" x1="76"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="164" x="76">1</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="175" x="374">read(x)=0</text><line style="fill: none;" marker-start="url(#mermaid-figure-7-sequencenumber)" marker-end="url(#mermaid-figure-7-arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="206" x2="471" y1="206" x1="276"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="210" x="276">2</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="221" x="274">write(x)=1</text><line style="fill: none;" marker-start="url(#mermaid-figure-7-sequencenumber)" marker-end="url(#mermaid-figure-7-arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="252" x2="471" y1="252" x1="76"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="256" x="76">3</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="267" x="374">write(x)=1</text><line style="fill: none;" marker-start="url(#mermaid-figure-7-sequencenumber)" marker-end="url(#mermaid-figure-7-arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="298" x2="471" y1="298" x1="276"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="302" x="276">4</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="313" x="277">commit</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-start="url(#mermaid-figure-7-sequencenumber)" marker-end="url(#mermaid-figure-7-arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="344" x2="79" y1="344" x1="474"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="348" x="474">5</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="359" x="377">commit</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-start="url(#mermaid-figure-7-sequencenumber)" marker-end="url(#mermaid-figure-7-arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="390" x2="279" y1="390" x1="474"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="394" x="474">6</text>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="例-1丢失更新lost-update-1" class="slide level2">
+<h2>例 1：丢失更新（Lost Update）</h2>
+<ul>
+<li><p><strong>依赖图</strong>：</p>
+<ul>
+<li>T1 读旧值（0），T2 后写：<strong>T1 –rw–&gt; T2</strong></li>
+<li>T2 读旧值（0），T1 后写：<strong>T2 –rw–&gt; T1</strong></li>
+<li>形成 <strong>rw 环</strong> → <strong>不可串行化</strong></li>
+</ul></li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 169.265625 84" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-6" height="96">
+<style>#mermaid-figure-6{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-6 .error-icon{fill:#552222;}#mermaid-figure-6 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-6 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-6 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-6 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-6 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-6 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-6 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-6 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-6 .marker.cross{stroke:#333333;}#mermaid-figure-6 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-6 p{margin:0;}#mermaid-figure-6 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-6 .cluster-label text{fill:#333;}#mermaid-figure-6 .cluster-label span{color:#333;}#mermaid-figure-6 .cluster-label span p{background-color:transparent;}#mermaid-figure-6 .label text,#mermaid-figure-6 span{fill:#333;color:#333;}#mermaid-figure-6 .node rect,#mermaid-figure-6 .node circle,#mermaid-figure-6 .node ellipse,#mermaid-figure-6 .node polygon,#mermaid-figure-6 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-6 .rough-node .label text,#mermaid-figure-6 .node .label text{text-anchor:middle;}#mermaid-figure-6 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-6 .node .label{text-align:center;}#mermaid-figure-6 .node.clickable{cursor:pointer;}#mermaid-figure-6 .arrowheadPath{fill:#333333;}#mermaid-figure-6 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-6 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-6 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-6 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-6 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-6 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-6 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-6 .cluster text{fill:#333;}#mermaid-figure-6 .cluster span{color:#333;}#mermaid-figure-6 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-6 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-6 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}#mermaid-figure-6 .bad>*{fill:#fff1f0!important;stroke:#cf1322!important;}#mermaid-figure-6 .bad span{fill:#fff1f0!important;stroke:#cf1322!important;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648123_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648123_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648123_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307648123_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307648123_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307648123_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid-1762307648123_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_T1_T2_0" d="M39.697,36.397L47.186,33.664C54.676,30.932,69.654,25.466,80.888,24.099C92.122,22.733,99.611,25.466,106.474,27.97C113.337,30.475,119.574,32.75,122.692,33.888L125.811,35.026"></path><path marker-end="url(#mermaid-1762307648123_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_T2_T1_1" d="M129.568,47.603L122.079,50.336C114.59,53.068,99.611,58.534,88.377,59.901C77.144,61.267,69.654,58.534,62.791,56.03C55.928,53.525,49.692,51.25,46.573,50.112L43.455,48.974"></path></g><g class="edgeLabels"><g transform="translate(84.6328125, 20)" class="edgeLabel"><g transform="translate(-18.9453125, -12)" class="label"><foreignobject height="24" width="37.890625">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+rw(x)
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(84.6328125, 64)" class="edgeLabel"><g transform="translate(-18.9453125, -12)" class="label"><foreignobject height="24" width="37.890625">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+rw(x)
+</p>
+</span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(24.34375, 42)" id="flowchart-T1-0" class="node default bad"><circle cy="0" cx="0" r="16.34375" style="fill:#fff1f0 !important;stroke:#cf1322 !important" class="basic label-container"></circle><g transform="translate(-8.84375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="17.6875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+T1
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(144.921875, 42)" id="flowchart-T2-1" class="node default bad"><circle cy="0" cx="0" r="16.34375" style="fill:#fff1f0 !important;stroke:#cf1322 !important" class="basic label-container"></circle><g transform="translate(-8.84375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="17.6875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+T2
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<blockquote>
+<p><strong>防治</strong>：加锁（写互斥/读写锁）、原子更新（CAS/<code>UPDATE ... SET x=x+1</code> 带检测）、或采用可串行化调度</p>
+</blockquote>
+</section>
+<section id="例-2写偏差write-skew" class="slide level2">
+<h2>例 2：写偏差（Write Skew）</h2>
+<ul>
+<li><p><strong>约束</strong>：<code>on_call(A) + on_call(B) ≥ 1</code>（至少一人值班） <strong>初始</strong>：A=1, B=1（都在值班）</p></li>
+<li><p><strong>并发事务</strong>（快照隔离 SI）：</p>
+<ul>
+<li><strong>T1</strong> 读到 A=1,B=1 → 设 A=0</li>
+<li><strong>T2</strong> 读到 A=1,B=1 → 设 B=0</li>
+<li>各自修改<strong>不同键</strong>，互不冲突，SI <strong>可同时提交</strong> → 违背不变式（A=0,B=0）</li>
+</ul></li>
+</ul>
+</section>
+<section id="例-2写偏差write-skew-1" class="slide level2">
+<h2>例 2：写偏差（Write Skew）</h2>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="sequence" role="graphics-document document" viewbox="-50 -10 661 496" style="; display: block; margin: auto auto auto auto" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-5" height="480">
+<g><rect class="actor actor-bottom" ry="3" rx="3" name="DB" height="65" width="150" stroke="#666" fill="#eaeaea" y="410" x="411"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="442.5" x="486"><tspan dy="0" x="486">DB</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="T2" height="65" width="150" stroke="#666" fill="#eaeaea" y="410" x="200"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="442.5" x="275"><tspan dy="0" x="275">T2</tspan></text></g><g><rect class="actor actor-bottom" ry="3" rx="3" name="T1" height="65" width="150" stroke="#666" fill="#eaeaea" y="410" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="442.5" x="75"><tspan dy="0" x="75">T1</tspan></text></g><g><line name="DB" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="410" x2="486" y1="5" x1="486" id="actor2"></line><g id="root-2"><rect class="actor actor-top" ry="3" rx="3" name="DB" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="411"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="486"><tspan dy="0" x="486">DB</tspan></text></g></g><g><line name="T2" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="410" x2="275" y1="5" x1="275" id="actor1"></line><g id="root-1"><rect class="actor actor-top" ry="3" rx="3" name="T2" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="200"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="275"><tspan dy="0" x="275">T2</tspan></text></g></g><g><line name="T1" stroke="#999" stroke-width="0.5px" class="actor-line 200" y2="410" x2="75" y1="5" x1="75" id="actor0"></line><g id="root-0"><rect class="actor actor-top" ry="3" rx="3" name="T1" height="65" width="150" stroke="#666" fill="#eaeaea" y="0" x="0"></rect><text style="text-anchor: middle; font-size: 16px; font-weight: 400;" class="actor actor-box" alignment-baseline="central" dominant-baseline="central" y="32.5" x="75"><tspan dy="0" x="75">T1</tspan></text></g></g>
+<style>#mermaid-figure-5{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-5 .error-icon{fill:#552222;}#mermaid-figure-5 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-5 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-5 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-5 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-5 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-5 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-5 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-5 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-5 .marker.cross{stroke:#333333;}#mermaid-figure-5 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-5 p{margin:0;}#mermaid-figure-5 .actor{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;}#mermaid-figure-5 text.actor>tspan{fill:black;stroke:none;}#mermaid-figure-5 .actor-line{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);}#mermaid-figure-5 .messageLine0{stroke-width:1.5;stroke-dasharray:none;stroke:#333;}#mermaid-figure-5 .messageLine1{stroke-width:1.5;stroke-dasharray:2,2;stroke:#333;}#mermaid-figure-5 #mermaid-figure-5-arrowhead path{fill:#333;stroke:#333;}#mermaid-figure-5 .sequenceNumber{fill:white;}#mermaid-figure-5 #mermaid-figure-5-sequencenumber{fill:#333;}#mermaid-figure-5 #mermaid-figure-5-crosshead path{fill:#333;stroke:#333;}#mermaid-figure-5 .messageText{fill:#333;stroke:none;}#mermaid-figure-5 .labelBox{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;}#mermaid-figure-5 .labelText,#mermaid-figure-5 .labelText>tspan{fill:black;stroke:none;}#mermaid-figure-5 .loopText,#mermaid-figure-5 .loopText>tspan{fill:black;stroke:none;}#mermaid-figure-5 .loopLine{stroke-width:2px;stroke-dasharray:2,2;stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);}#mermaid-figure-5 .note{stroke:#aaaa33;fill:#fff5ad;}#mermaid-figure-5 .noteText,#mermaid-figure-5 .noteText>tspan{fill:black;stroke:none;}#mermaid-figure-5 .activation0{fill:#f4f4f4;stroke:#666;}#mermaid-figure-5 .activation1{fill:#f4f4f4;stroke:#666;}#mermaid-figure-5 .activation2{fill:#f4f4f4;stroke:#666;}#mermaid-figure-5 .actorPopupMenu{position:absolute;}#mermaid-figure-5 .actorPopupMenuPanel{position:absolute;fill:#ECECFF;box-shadow:0px 8px 16px 0px rgba(0,0,0,0.2);filter:drop-shadow(3px 5px 2px rgb(0 0 0 / 0.4));}#mermaid-figure-5 .actor-man line{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;}#mermaid-figure-5 .actor-man circle,#mermaid-figure-5 line{stroke:hsl(259.6261682243, 59.7765363128%, 87.9019607843%);fill:#ECECFF;stroke-width:2px;}#mermaid-figure-5 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g></g><defs><symbol height="24" width="24" id="mermaid-figure-5-computer"><path d="M2 2v13h20v-13h-20zm18 11h-16v-9h16v9zm-10.228 6l.466-1h3.524l.467 1h-4.457zm14.228 3h-24l2-6h2.104l-1.33 4h18.45l-1.297-4h2.073l2 6zm-5-10h-14v-7h14v7z" transform="scale(.5)"></path></symbol></defs><defs><symbol clip-rule="evenodd" fill-rule="evenodd" id="mermaid-figure-5-database"><path d="M12.258.001l.256.004.255.005.253.008.251.01.249.012.247.015.246.016.242.019.241.02.239.023.236.024.233.027.231.028.229.031.225.032.223.034.22.036.217.038.214.04.211.041.208.043.205.045.201.046.198.048.194.05.191.051.187.053.183.054.18.056.175.057.172.059.168.06.163.061.16.063.155.064.15.066.074.033.073.033.071.034.07.034.069.035.068.035.067.035.066.035.064.036.064.036.062.036.06.036.06.037.058.037.058.037.055.038.055.038.053.038.052.038.051.039.05.039.048.039.047.039.045.04.044.04.043.04.041.04.04.041.039.041.037.041.036.041.034.041.033.042.032.042.03.042.029.042.027.042.026.043.024.043.023.043.021.043.02.043.018.044.017.043.015.044.013.044.012.044.011.045.009.044.007.045.006.045.004.045.002.045.001.045v17l-.001.045-.002.045-.004.045-.006.045-.007.045-.009.044-.011.045-.012.044-.013.044-.015.044-.017.043-.018.044-.02.043-.021.043-.023.043-.024.043-.026.043-.027.042-.029.042-.03.042-.032.042-.033.042-.034.041-.036.041-.037.041-.039.041-.04.041-.041.04-.043.04-.044.04-.045.04-.047.039-.048.039-.05.039-.051.039-.052.038-.053.038-.055.038-.055.038-.058.037-.058.037-.06.037-.06.036-.062.036-.064.036-.064.036-.066.035-.067.035-.068.035-.069.035-.07.034-.071.034-.073.033-.074.033-.15.066-.155.064-.16.063-.163.061-.168.06-.172.059-.175.057-.18.056-.183.054-.187.053-.191.051-.194.05-.198.048-.201.046-.205.045-.208.043-.211.041-.214.04-.217.038-.22.036-.223.034-.225.032-.229.031-.231.028-.233.027-.236.024-.239.023-.241.02-.242.019-.246.016-.247.015-.249.012-.251.01-.253.008-.255.005-.256.004-.258.001-.258-.001-.256-.004-.255-.005-.253-.008-.251-.01-.249-.012-.247-.015-.245-.016-.243-.019-.241-.02-.238-.023-.236-.024-.234-.027-.231-.028-.228-.031-.226-.032-.223-.034-.22-.036-.217-.038-.214-.04-.211-.041-.208-.043-.204-.045-.201-.046-.198-.048-.195-.05-.19-.051-.187-.053-.184-.054-.179-.056-.176-.057-.172-.059-.167-.06-.164-.061-.159-.063-.155-.064-.151-.066-.074-.033-.072-.033-.072-.034-.07-.034-.069-.035-.068-.035-.067-.035-.066-.035-.064-.036-.063-.036-.062-.036-.061-.036-.06-.037-.058-.037-.057-.037-.056-.038-.055-.038-.053-.038-.052-.038-.051-.039-.049-.039-.049-.039-.046-.039-.046-.04-.044-.04-.043-.04-.041-.04-.04-.041-.039-.041-.037-.041-.036-.041-.034-.041-.033-.042-.032-.042-.03-.042-.029-.042-.027-.042-.026-.043-.024-.043-.023-.043-.021-.043-.02-.043-.018-.044-.017-.043-.015-.044-.013-.044-.012-.044-.011-.045-.009-.044-.007-.045-.006-.045-.004-.045-.002-.045-.001-.045v-17l.001-.045.002-.045.004-.045.006-.045.007-.045.009-.044.011-.045.012-.044.013-.044.015-.044.017-.043.018-.044.02-.043.021-.043.023-.043.024-.043.026-.043.027-.042.029-.042.03-.042.032-.042.033-.042.034-.041.036-.041.037-.041.039-.041.04-.041.041-.04.043-.04.044-.04.046-.04.046-.039.049-.039.049-.039.051-.039.052-.038.053-.038.055-.038.056-.038.057-.037.058-.037.06-.037.061-.036.062-.036.063-.036.064-.036.066-.035.067-.035.068-.035.069-.035.07-.034.072-.034.072-.033.074-.033.151-.066.155-.064.159-.063.164-.061.167-.06.172-.059.176-.057.179-.056.184-.054.187-.053.19-.051.195-.05.198-.048.201-.046.204-.045.208-.043.211-.041.214-.04.217-.038.22-.036.223-.034.226-.032.228-.031.231-.028.234-.027.236-.024.238-.023.241-.02.243-.019.245-.016.247-.015.249-.012.251-.01.253-.008.255-.005.256-.004.258-.001.258.001zm-9.258 20.499v.01l.001.021.003.021.004.022.005.021.006.022.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.023.018.024.019.024.021.024.022.025.023.024.024.025.052.049.056.05.061.051.066.051.07.051.075.051.079.052.084.052.088.052.092.052.097.052.102.051.105.052.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.048.144.049.147.047.152.047.155.047.16.045.163.045.167.043.171.043.176.041.178.041.183.039.187.039.19.037.194.035.197.035.202.033.204.031.209.03.212.029.216.027.219.025.222.024.226.021.23.02.233.018.236.016.24.015.243.012.246.01.249.008.253.005.256.004.259.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.021.224-.024.22-.026.216-.027.212-.028.21-.031.205-.031.202-.034.198-.034.194-.036.191-.037.187-.039.183-.04.179-.04.175-.042.172-.043.168-.044.163-.045.16-.046.155-.046.152-.047.148-.048.143-.049.139-.049.136-.05.131-.05.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.053.083-.051.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.05.023-.024.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.023.01-.022.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.127l-.077.055-.08.053-.083.054-.085.053-.087.052-.09.052-.093.051-.095.05-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.045-.118.044-.12.043-.122.042-.124.042-.126.041-.128.04-.13.04-.132.038-.134.038-.135.037-.138.037-.139.035-.142.035-.143.034-.144.033-.147.032-.148.031-.15.03-.151.03-.153.029-.154.027-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.01-.179.008-.179.008-.181.006-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.006-.179-.008-.179-.008-.178-.01-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.027-.153-.029-.151-.03-.15-.03-.148-.031-.146-.032-.145-.033-.143-.034-.141-.035-.14-.035-.137-.037-.136-.037-.134-.038-.132-.038-.13-.04-.128-.04-.126-.041-.124-.042-.122-.042-.12-.044-.117-.043-.116-.045-.113-.045-.112-.046-.109-.047-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.05-.093-.052-.09-.051-.087-.052-.085-.053-.083-.054-.08-.054-.077-.054v4.127zm0-5.654v.011l.001.021.003.021.004.021.005.022.006.022.007.022.009.022.01.022.011.023.012.023.013.023.015.024.016.023.017.024.018.024.019.024.021.024.022.024.023.025.024.024.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.052.11.051.114.051.119.052.123.05.127.051.131.05.135.049.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.044.171.042.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.022.23.02.233.018.236.016.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.012.241-.015.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.048.139-.05.136-.049.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.051.051-.049.023-.025.023-.024.021-.025.02-.024.019-.024.018-.024.017-.024.015-.023.014-.023.013-.024.012-.022.01-.023.01-.023.008-.022.006-.022.006-.022.004-.021.004-.022.001-.021.001-.021v-4.139l-.077.054-.08.054-.083.054-.085.052-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.049-.105.048-.106.047-.109.047-.111.046-.114.045-.115.044-.118.044-.12.044-.122.042-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.035-.143.033-.144.033-.147.033-.148.031-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.025-.161.024-.162.023-.163.022-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.011-.178.009-.179.009-.179.007-.181.007-.182.005-.182.004-.184.003-.184.002h-.37l-.184-.002-.184-.003-.182-.004-.182-.005-.181-.007-.179-.007-.179-.009-.178-.009-.176-.011-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.022-.162-.023-.161-.024-.159-.025-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.031-.146-.033-.145-.033-.143-.033-.141-.035-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.04-.126-.041-.124-.042-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.047-.105-.048-.102-.049-.1-.049-.097-.05-.095-.051-.093-.051-.09-.051-.087-.053-.085-.052-.083-.054-.08-.054-.077-.054v4.139zm0-5.666v.011l.001.02.003.022.004.021.005.022.006.021.007.022.009.023.01.022.011.023.012.023.013.023.015.023.016.024.017.024.018.023.019.024.021.025.022.024.023.024.024.025.052.05.056.05.061.05.066.051.07.051.075.052.079.051.084.052.088.052.092.052.097.052.102.052.105.051.11.052.114.051.119.051.123.051.127.05.131.05.135.05.139.049.144.048.147.048.152.047.155.046.16.045.163.045.167.043.171.043.176.042.178.04.183.04.187.038.19.037.194.036.197.034.202.033.204.032.209.03.212.028.216.027.219.025.222.024.226.021.23.02.233.018.236.017.24.014.243.012.246.01.249.008.253.006.256.003.259.001.26-.001.257-.003.254-.006.25-.008.247-.01.244-.013.241-.014.237-.016.233-.018.231-.02.226-.022.224-.024.22-.025.216-.027.212-.029.21-.03.205-.032.202-.033.198-.035.194-.036.191-.037.187-.039.183-.039.179-.041.175-.042.172-.043.168-.044.163-.045.16-.045.155-.047.152-.047.148-.048.143-.049.139-.049.136-.049.131-.051.126-.05.123-.051.118-.052.114-.051.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.052.07-.051.065-.051.06-.051.056-.05.051-.049.023-.025.023-.025.021-.024.02-.024.019-.024.018-.024.017-.024.015-.023.014-.024.013-.023.012-.023.01-.022.01-.023.008-.022.006-.022.006-.022.004-.022.004-.021.001-.021.001-.021v-4.153l-.077.054-.08.054-.083.053-.085.053-.087.053-.09.051-.093.051-.095.051-.097.05-.1.049-.102.048-.105.048-.106.048-.109.046-.111.046-.114.046-.115.044-.118.044-.12.043-.122.043-.124.042-.126.041-.128.04-.13.039-.132.039-.134.038-.135.037-.138.036-.139.036-.142.034-.143.034-.144.033-.147.032-.148.032-.15.03-.151.03-.153.028-.154.028-.156.027-.158.026-.159.024-.161.024-.162.023-.163.023-.165.021-.166.02-.167.019-.169.018-.169.017-.171.016-.173.015-.173.014-.175.013-.175.012-.177.01-.178.01-.179.009-.179.007-.181.006-.182.006-.182.004-.184.003-.184.001-.185.001-.185-.001-.184-.001-.184-.003-.182-.004-.182-.006-.181-.006-.179-.007-.179-.009-.178-.01-.176-.01-.176-.012-.175-.013-.173-.014-.172-.015-.171-.016-.17-.017-.169-.018-.167-.019-.166-.02-.165-.021-.163-.023-.162-.023-.161-.024-.159-.024-.157-.026-.156-.027-.155-.028-.153-.028-.151-.03-.15-.03-.148-.032-.146-.032-.145-.033-.143-.034-.141-.034-.14-.036-.137-.036-.136-.037-.134-.038-.132-.039-.13-.039-.128-.041-.126-.041-.124-.041-.122-.043-.12-.043-.117-.044-.116-.044-.113-.046-.112-.046-.109-.046-.106-.048-.105-.048-.102-.048-.1-.05-.097-.049-.095-.051-.093-.051-.09-.052-.087-.052-.085-.053-.083-.053-.08-.054-.077-.054v4.153zm8.74-8.179l-.257.004-.254.005-.25.008-.247.011-.244.012-.241.014-.237.016-.233.018-.231.021-.226.022-.224.023-.22.026-.216.027-.212.028-.21.031-.205.032-.202.033-.198.034-.194.036-.191.038-.187.038-.183.04-.179.041-.175.042-.172.043-.168.043-.163.045-.16.046-.155.046-.152.048-.148.048-.143.048-.139.049-.136.05-.131.05-.126.051-.123.051-.118.051-.114.052-.11.052-.106.052-.101.052-.096.052-.092.052-.088.052-.083.052-.079.052-.074.051-.07.052-.065.051-.06.05-.056.05-.051.05-.023.025-.023.024-.021.024-.02.025-.019.024-.018.024-.017.023-.015.024-.014.023-.013.023-.012.023-.01.023-.01.022-.008.022-.006.023-.006.021-.004.022-.004.021-.001.021-.001.021.001.021.001.021.004.021.004.022.006.021.006.023.008.022.01.022.01.023.012.023.013.023.014.023.015.024.017.023.018.024.019.024.02.025.021.024.023.024.023.025.051.05.056.05.06.05.065.051.07.052.074.051.079.052.083.052.088.052.092.052.096.052.101.052.106.052.11.052.114.052.118.051.123.051.126.051.131.05.136.05.139.049.143.048.148.048.152.048.155.046.16.046.163.045.168.043.172.043.175.042.179.041.183.04.187.038.191.038.194.036.198.034.202.033.205.032.21.031.212.028.216.027.22.026.224.023.226.022.231.021.233.018.237.016.241.014.244.012.247.011.25.008.254.005.257.004.26.001.26-.001.257-.004.254-.005.25-.008.247-.011.244-.012.241-.014.237-.016.233-.018.231-.021.226-.022.224-.023.22-.026.216-.027.212-.028.21-.031.205-.032.202-.033.198-.034.194-.036.191-.038.187-.038.183-.04.179-.041.175-.042.172-.043.168-.043.163-.045.16-.046.155-.046.152-.048.148-.048.143-.048.139-.049.136-.05.131-.05.126-.051.123-.051.118-.051.114-.052.11-.052.106-.052.101-.052.096-.052.092-.052.088-.052.083-.052.079-.052.074-.051.07-.052.065-.051.06-.05.056-.05.051-.05.023-.025.023-.024.021-.024.02-.025.019-.024.018-.024.017-.023.015-.024.014-.023.013-.023.012-.023.01-.023.01-.022.008-.022.006-.023.006-.021.004-.022.004-.021.001-.021.001-.021-.001-.021-.001-.021-.004-.021-.004-.022-.006-.021-.006-.023-.008-.022-.01-.022-.01-.023-.012-.023-.013-.023-.014-.023-.015-.024-.017-.023-.018-.024-.019-.024-.02-.025-.021-.024-.023-.024-.023-.025-.051-.05-.056-.05-.06-.05-.065-.051-.07-.052-.074-.051-.079-.052-.083-.052-.088-.052-.092-.052-.096-.052-.101-.052-.106-.052-.11-.052-.114-.052-.118-.051-.123-.051-.126-.051-.131-.05-.136-.05-.139-.049-.143-.048-.148-.048-.152-.048-.155-.046-.16-.046-.163-.045-.168-.043-.172-.043-.175-.042-.179-.041-.183-.04-.187-.038-.191-.038-.194-.036-.198-.034-.202-.033-.205-.032-.21-.031-.212-.028-.216-.027-.22-.026-.224-.023-.226-.022-.231-.021-.233-.018-.237-.016-.241-.014-.244-.012-.247-.011-.25-.008-.254-.005-.257-.004-.26-.001-.26.001z" transform="scale(.5)"></path></symbol></defs><defs><symbol height="24" width="24" id="mermaid-figure-5-clock"><path d="M12 2c5.514 0 10 4.486 10 10s-4.486 10-10 10-10-4.486-10-10 4.486-10 10-10zm0-2c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.848 12.459c.202.038.202.333.001.372-1.907.361-6.045 1.111-6.547 1.111-.719 0-1.301-.582-1.301-1.301 0-.512.77-5.447 1.125-7.445.034-.192.312-.181.343.014l.985 6.238 5.394 1.011z" transform="scale(.5)"></path></symbol></defs><defs><marker orient="auto-start-reverse" markerheight="12" markerwidth="12" markerunits="userSpaceOnUse" refy="5" refx="7.9" id="mermaid-figure-5-arrowhead"><path d="M -1 0 L 10 5 L 0 10 z"></path></marker></defs><defs><marker refy="4.5" refx="4" orient="auto" markerheight="8" markerwidth="15" id="mermaid-figure-5-crosshead"><path style="stroke-dasharray: 0, 0;" d="M 1,2 L 6,7 M 6,2 L 1,7" stroke-width="1pt" stroke="#000000" fill="none"></path></marker></defs><defs><marker orient="auto" markerheight="28" markerwidth="20" refy="7" refx="15.5" id="mermaid-figure-5-filled-head"><path d="M 18,7 L9,13 L14,7 L9,1 Z"></path></marker></defs><defs><marker orient="auto" markerheight="40" markerwidth="60" refy="15" refx="15" id="mermaid-figure-5-sequencenumber"><circle r="6" cy="15" cx="15"></circle></marker></defs><g><rect class="note" height="39" width="250" stroke="#666" fill="#EDF2AE" y="75" x="50"></rect><text style="font-size: 16px; font-weight: 400;" dy="1em" class="noteText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="80" x="175"><tspan x="175">快照视图皆为 A=1, B=1</tspan></text></g><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="129" x="279">read(A)=1, read(B)=1</text><line style="fill: none;" marker-start="url(#mermaid-figure-5-sequencenumber)" marker-end="url(#mermaid-figure-5-arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="160" x2="482" y1="160" x1="76"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="164" x="76">1</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="175" x="379">read(A)=1, read(B)=1</text><line style="fill: none;" marker-start="url(#mermaid-figure-5-sequencenumber)" marker-end="url(#mermaid-figure-5-arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="206" x2="482" y1="206" x1="276"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="210" x="276">2</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="221" x="279">write(A)=0</text><line style="fill: none;" marker-start="url(#mermaid-figure-5-sequencenumber)" marker-end="url(#mermaid-figure-5-arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="252" x2="482" y1="252" x1="76"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="256" x="76">3</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="267" x="379">write(B)=0</text><line style="fill: none;" marker-start="url(#mermaid-figure-5-sequencenumber)" marker-end="url(#mermaid-figure-5-arrowhead)" stroke="none" stroke-width="2" class="messageLine0" y2="298" x2="482" y1="298" x1="276"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="302" x="276">4</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="313" x="282">commit</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-start="url(#mermaid-figure-5-sequencenumber)" marker-end="url(#mermaid-figure-5-arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="344" x2="79" y1="344" x1="485"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="348" x="485">5</text><text style="font-size: 16px; font-weight: 400;" dy="1em" class="messageText" alignment-baseline="middle" dominant-baseline="middle" text-anchor="middle" y="359" x="382">commit</text><line style="stroke-dasharray: 3, 3; fill: none;" marker-start="url(#mermaid-figure-5-sequencenumber)" marker-end="url(#mermaid-figure-5-arrowhead)" stroke="none" stroke-width="2" class="messageLine1" y2="390" x2="279" y1="390" x1="485"></line><text class="sequenceNumber" text-anchor="middle" font-size="12px" font-family="sans-serif" y="394" x="485">6</text>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="例-2写偏差write-skew-2" class="slide level2">
+<h2>例 2：写偏差（Write Skew）</h2>
+<ul>
+<li><p><strong>依赖图</strong>：</p>
+<ul>
+<li>T1 <strong>读 B</strong> 的旧值，T2 <strong>写 B</strong>：<strong>T1 –rw(B)–&gt; T2</strong></li>
+<li>T2 <strong>读 A</strong> 的旧值，T1 <strong>写 A</strong>：<strong>T2 –rw(A)–&gt; T1</strong></li>
+<li>形成 <strong>rw 环</strong> → <strong>不可串行化</strong>（但 SI 允许！这就是写偏差）</li>
+</ul></li>
+</ul>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 170.6875 84" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-4" height="96">
+<style>#mermaid-figure-4{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-4 .error-icon{fill:#552222;}#mermaid-figure-4 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-4 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-4 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-4 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-4 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-4 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-4 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-4 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-4 .marker.cross{stroke:#333333;}#mermaid-figure-4 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-4 p{margin:0;}#mermaid-figure-4 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-4 .cluster-label text{fill:#333;}#mermaid-figure-4 .cluster-label span{color:#333;}#mermaid-figure-4 .cluster-label span p{background-color:transparent;}#mermaid-figure-4 .label text,#mermaid-figure-4 span{fill:#333;color:#333;}#mermaid-figure-4 .node rect,#mermaid-figure-4 .node circle,#mermaid-figure-4 .node ellipse,#mermaid-figure-4 .node polygon,#mermaid-figure-4 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-4 .rough-node .label text,#mermaid-figure-4 .node .label text{text-anchor:middle;}#mermaid-figure-4 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-4 .node .label{text-align:center;}#mermaid-figure-4 .node.clickable{cursor:pointer;}#mermaid-figure-4 .arrowheadPath{fill:#333333;}#mermaid-figure-4 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-4 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-4 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-4 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-4 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-4 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-4 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-4 .cluster text{fill:#333;}#mermaid-figure-4 .cluster span{color:#333;}#mermaid-figure-4 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-4 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-4 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}#mermaid-figure-4 .warn>*{fill:#fff7e6!important;stroke:#d46b08!important;}#mermaid-figure-4 .warn span{fill:#fff7e6!important;stroke:#d46b08!important;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647852_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647852_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647852_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647852_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307647852_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307647852_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid-1762307647852_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_T1_T2_0" d="M39.718,36.455L47.322,33.713C54.927,30.97,70.135,25.485,81.542,24.114C92.948,22.743,100.552,25.485,107.529,28.001C114.507,30.518,120.857,32.808,124.032,33.953L127.207,35.098"></path><path marker-end="url(#mermaid-1762307647852_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_T2_T1_1" d="M130.969,47.545L123.365,50.287C115.761,53.03,100.552,58.515,89.146,59.886C77.739,61.257,70.135,58.515,63.158,55.999C56.181,53.482,49.831,51.192,46.656,50.047L43.481,48.902"></path></g><g class="edgeLabels"><g transform="translate(85.34375, 20)" class="edgeLabel"><g transform="translate(-19.46875, -12)" class="label"><foreignobject height="24" width="38.9375">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+rw(B)
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(85.34375, 64)" class="edgeLabel"><g transform="translate(-19.65625, -12)" class="label"><foreignobject height="24" width="39.3125">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel">
+<p>
+rw(A)
+</p>
+</span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(24.34375, 42)" id="flowchart-T1-0" class="node default warn"><circle cy="0" cx="0" r="16.34375" style="fill:#fff7e6 !important;stroke:#d46b08 !important" class="basic label-container"></circle><g transform="translate(-8.84375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="17.6875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+T1
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(146.34375, 42)" id="flowchart-T2-1" class="node default warn"><circle cy="0" cx="0" r="16.34375" style="fill:#fff7e6 !important;stroke:#d46b08 !important" class="basic label-container"></circle><g transform="translate(-8.84375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="17.6875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+T2
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<blockquote>
+<p><strong>修复</strong>：<strong>物化冲突</strong>（把约束转成同一行/同一键的冲突写）、<strong>谓词锁/范围锁</strong>、或选 <strong>Serializable</strong></p>
+</blockquote>
+</section>
+<section id="例-3幻读phantom" class="slide level2 smaller">
+<h2>例 3：幻读（Phantom）</h2>
+<ul>
+<li><p>谓词上的写偏差</p></li>
+<li><p><strong>谓词</strong>：<code>COUNT(*) FROM bookings WHERE room='R' AND t ∈ [10,11) &lt; 1</code></p></li>
+<li><p><strong>T1</strong> 根据快照统计“空闲” → 插入一个新预约；<strong>T2</strong> 同时也插入</p></li>
+<li><p>两者写入<strong>不同行</strong>，SI 下<strong>不冲突</strong>，最终出现<strong>重复预约</strong></p></li>
+<li><p><strong>图</strong>：把谓词读视作对区间的读，另一事务在区间内<strong>插入/更新</strong>即形成 <strong>rw（predicate）</strong> 边；若成环，<strong>非可串行化</strong></p></li>
+</ul>
+<blockquote>
+<p><strong>修复</strong>：<strong>范围/谓词锁</strong>（如 Serializable 下的 SSI/谓词锁），或把资源视作<strong>同一冲突域</strong>的单键</p>
+</blockquote>
+</section>
+<section id="例-4读未提交-中间读g1-类" class="slide level2 smaller">
+<h2>例 4：读未提交 / 中间读（G1 类）</h2>
+<ul>
+<li><strong>脏读（Dirty Read）</strong>：T2 读到了 T1 <strong>未提交</strong>的写 → <strong>违反 Read Committed</strong></li>
+<li><strong>中间读（Intermediate Read）</strong>：T2 读到了 T1 的<strong>中间版本</strong>而非最终版本</li>
+<li><strong>图</strong>：可通过 wr 边与可见性标记识别（Elle 会报告与值演化不一致的 wr）</li>
+</ul>
+<blockquote>
+<p><strong>修复</strong>：保证 <strong>RC 及以上</strong>；对多步写采用<strong>影子写/写集一次提交</strong></p>
+</blockquote>
+</section>
+<section id="从历史构建图" class="slide level2 smaller">
+<h2>从历史构建图</h2>
+<ol type="1">
+<li><p><strong>采集历史</strong>：为每个操作记录 <code>{txid, op, key/predicate, value/rowset, begin_ts, end_ts}</code></p></li>
+<li><p><strong>按键/谓词分桶</strong>：对同一键/同一谓词区间内的操作建局部图</p></li>
+<li><p><strong>生成边</strong>：</p>
+<ul>
+<li><strong>wr</strong>：读到了哪个写出的版本</li>
+<li><strong>ww</strong>：覆盖了谁的写</li>
+<li><strong>rw</strong>：读了旧版而他人后来写了该键/区间</li>
+</ul></li>
+<li><p><strong>合并图并找环</strong>：若出现<strong>指定类型的环</strong>，然后报告异常</p></li>
+</ol>
+</section>
+<section id="事务异常" class="slide level2 smaller">
+<h2>事务异常</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 45%">
+<col style="width: 25%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>术语/类目</th>
+<th>图上特征</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>G0</strong>（Write Cycles）</td>
+<td>纯 <strong>ww</strong> 环</td>
+<td>写写循环（较少见于常规 DB）</td>
+</tr>
+<tr class="even">
+<td><strong>G1a</strong>（Dirty Read）</td>
+<td>读到未提交版本的 wr</td>
+<td>违反 RC</td>
+</tr>
+<tr class="odd">
+<td><strong>G1b</strong>（Intermediate Read）</td>
+<td>读到中间写</td>
+<td>非最终版本可见</td>
+</tr>
+<tr class="even">
+<td><strong>G1c</strong>（Circular Information Flow）</td>
+<td>经 wr/ww 形成环</td>
+<td>提示信息流不一致</td>
+</tr>
+<tr class="odd">
+<td><strong>G2</strong>（Anti-dependency Cycles）</td>
+<td>存在 <strong>rw</strong> 环</td>
+<td><strong>非可串行化</strong>的核心标志</td>
+</tr>
+<tr class="even">
+<td><strong>Lost Update</strong></td>
+<td>同键 <strong>rw-rw</strong> 环</td>
+<td>两边读旧写新互覆盖</td>
+</tr>
+<tr class="odd">
+<td><strong>Write Skew</strong></td>
+<td>不同键/谓词 <strong>rw-rw</strong> 环</td>
+<td>SI 允许、Serializable 禁止</td>
+</tr>
+<tr class="even">
+<td><strong>Phantom</strong></td>
+<td>谓词上的 <strong>rw</strong></td>
+<td>需范围/谓词锁或 SSI</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="小结" class="slide level2">
+<h2>小结</h2>
+<ul>
+<li><strong>Adya/Elle 图</strong>把抽象并发历史转成<strong>可判定的结构</strong>：看<strong>环</strong>与<strong>边</strong></li>
+<li>事务异常：<strong>丢失更新</strong>（同键 rw 环）、<strong>写偏差</strong>（跨键 rw 环）、<strong>幻读</strong>（谓词 rw）等</li>
+<li>与隔离级别对齐：<strong>SI 可能写偏差</strong>，<strong>可序列化</strong> 避免 rw 环（或在执行器中阻止其形成）</li>
+</ul>
+</section></section>
+<section>
+<section id="jepsen-方法论" class="title-slide slide level1 center">
+<h1>Jepsen 方法论</h1>
+
+</section>
+<section id="组件" class="slide level2 smaller">
+<h2>组件</h2>
+<ol type="1">
+<li><strong>Generator</strong>：并发工作负载（如寄存器、集合、事务）</li>
+<li><strong>Nemesis</strong>：<strong>故障注入</strong>（网络分区、丢包/乱序、时钟漂移、进程暂停/崩溃、磁盘满）</li>
+<li><strong>History</strong>：<strong>完整事件流</strong>（invoke/ok/fail/info，含时戳、值、会话）</li>
+<li><strong>Checker</strong>：线性一致性 / 事务异常 / 自定义不变式</li>
+<li><strong>Report</strong>：可视化与文本结论（“宣称 X，但在场景 Y 下违反 Z”）</li>
+</ol>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 727.140625 174" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-3" height="192">
+<style>#mermaid-figure-3{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-3 .error-icon{fill:#552222;}#mermaid-figure-3 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-3 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-3 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-3 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-3 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-3 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-3 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-3 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-3 .marker.cross{stroke:#333333;}#mermaid-figure-3 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-3 p{margin:0;}#mermaid-figure-3 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-3 .cluster-label text{fill:#333;}#mermaid-figure-3 .cluster-label span{color:#333;}#mermaid-figure-3 .cluster-label span p{background-color:transparent;}#mermaid-figure-3 .label text,#mermaid-figure-3 span{fill:#333;color:#333;}#mermaid-figure-3 .node rect,#mermaid-figure-3 .node circle,#mermaid-figure-3 .node ellipse,#mermaid-figure-3 .node polygon,#mermaid-figure-3 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-3 .rough-node .label text,#mermaid-figure-3 .node .label text{text-anchor:middle;}#mermaid-figure-3 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-3 .node .label{text-align:center;}#mermaid-figure-3 .node.clickable{cursor:pointer;}#mermaid-figure-3 .arrowheadPath{fill:#333333;}#mermaid-figure-3 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-3 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-3 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-3 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-3 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-3 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-3 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-3 .cluster text{fill:#333;}#mermaid-figure-3 .cluster span{color:#333;}#mermaid-figure-3 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-3 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-3 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647718_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647718_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647718_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647718_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307647718_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307647718_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid-1762307647718_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_G_SUT_0" d="M140.797,35L144.964,35C149.13,35,157.464,35,163.714,37.873C169.964,40.746,174.13,46.493,177.906,51.7C181.681,56.906,185.065,61.573,186.757,63.907L188.449,66.24"></path><path marker-end="url(#mermaid-1762307647718_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_N_SUT_1" d="M133.633,139L138.993,139C144.354,139,155.076,139,162.52,136.127C169.964,133.254,174.13,127.507,177.906,122.3C181.681,117.094,185.065,112.427,186.757,110.093L188.449,107.76"></path><path marker-end="url(#mermaid-1762307647718_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SUT_H_2" d="M233.156,87L237.323,87C241.49,87,249.823,87,256.073,87C262.323,87,266.49,87,269.99,87C273.49,87,276.323,87,277.74,87L279.156,87"></path><path marker-end="url(#mermaid-1762307647718_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_H_K_3" d="M393.703,87L397.87,87C402.036,87,410.37,87,416.62,87C422.87,87,427.036,87,430.536,87C434.036,87,436.87,87,438.286,87L439.703,87"></path><path marker-end="url(#mermaid-1762307647718_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_K_R_4" d="M561.688,87L565.854,87C570.021,87,578.354,87,584.604,87C590.854,87,595.021,87,598.521,87C602.021,87,604.854,87,606.271,87L607.688,87"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(74.3984375, 35)" id="flowchart-G-0" class="node default"><rect height="54" width="132.796875" y="-27" x="-66.3984375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-36.3984375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="72.796875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Generator
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(211.9765625, 87)" id="flowchart-SUT-1" class="node default"><path transform="translate(-21.1796875, -28.991410699281115)" style="" class="basic label-container" d="M0,6.327607132854076 a21.1796875,6.327607132854076 0,0,0 42.359375,0 a21.1796875,6.327607132854076 0,0,0 -42.359375,0 l0,45.32760713285408 a21.1796875,6.327607132854076 0,0,0 42.359375,0 l0,-45.32760713285408"></path><g transform="translate(-13.6796875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="27.359375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+SUT
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(74.3984375, 139)" id="flowchart-N-2" class="node default"><rect height="54" width="118.46875" y="-27" x="-59.234375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-29.234375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="58.46875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Nemesis
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(338.4296875, 87)" id="flowchart-H-5" class="node default"><rect height="54" width="110.546875" y="-27" x="-55.2734375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-25.2734375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="50.546875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+History
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(502.6953125, 87)" id="flowchart-K-7" class="node default"><rect height="54" width="117.984375" y="-27" x="-58.9921875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-28.9921875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="57.984375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Checker
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(665.4140625, 87)" id="flowchart-R-9" class="node default"><rect height="54" width="107.453125" y="-27" x="-53.7265625" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-23.7265625, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="47.453125">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Report
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="故障注入网络" class="slide level2">
+<h2>故障注入：网络</h2>
+<ul>
+<li><strong>全隔离</strong> / <strong>半隔离</strong> / <strong>桥接隔离</strong></li>
+<li>延迟、丢包、重复、乱序、带宽限速（<code>tc netem</code>、<code>iptables</code>、代理）</li>
+</ul>
+</section>
+<section id="故障注入进程节点" class="slide level2">
+<h2>故障注入：进程/节点</h2>
+<ul>
+<li>进程 <strong>SIGSTOP/SIGCONT</strong>（长 GC 暂停模拟）、<strong>kill -9</strong>、重启</li>
+<li>机器重启、磁盘满、文件系统只读、<strong>fsync 失效/撕裂页</strong>（需谨慎）</li>
+</ul>
+</section>
+<section id="故障注入时间" class="slide level2">
+<h2>故障注入：时间</h2>
+<ul>
+<li><strong>时钟偏移/漂移</strong>、NTP 停止、<strong>单调性破坏</strong>（关键：TTL/租约/证书）</li>
+</ul>
+</section>
+<section id="标准工作负载与检查器" class="slide level2">
+<h2>标准工作负载与检查器</h2>
+<ul>
+<li><strong>目标</strong>：把系统声明的语义（Linearizable / SI / RC / …）转化为<strong>可机检</strong>的工作负载 + 历史检查<br>
+</li>
+<li>常用<strong>标准工作负载</strong>与<strong>检查器</strong>的语义、可检测的不变式、以及选型建议</li>
+<li>工作负载与检查器应该<strong>成对设计</strong></li>
+</ul>
+</section>
+<section id="历史记录格式" class="slide level2">
+<h2>历史记录格式</h2>
+<ul>
+<li>事件流通常以 <strong>JSONL</strong>/EDN 记录：<br>
+<code>{type: invoke|ok|fail|info, process: 会话ID, time: ts, f: 操作名, value: 载荷}</code><br>
+</li>
+<li>核心：<strong>有 invoke/ok/fail 三态</strong>、有<strong>会话 ID</strong>、含<strong>值/键</strong>与<strong>时间</strong></li>
+</ul>
+<div class="sourceCode" id="cb1"><pre class="sourceCode numberSource json number-lines code-with-copy"><code class="sourceCode json"><span id="cb1-1"><a href=""></a><span class="fu">{</span><span class="dt">"type"</span><span class="fu">:</span><span class="st">"invoke"</span><span class="fu">,</span><span class="dt">"process"</span><span class="fu">:</span><span class="dv">1</span><span class="fu">,</span><span class="dt">"time"</span><span class="fu">:</span><span class="dv">101</span><span class="fu">,</span><span class="dt">"f"</span><span class="fu">:</span><span class="st">"write"</span><span class="fu">,</span><span class="dt">"value"</span><span class="fu">:{</span><span class="dt">"k"</span><span class="fu">:</span><span class="st">"x"</span><span class="fu">,</span><span class="dt">"v"</span><span class="fu">:</span><span class="dv">1</span><span class="fu">}}</span></span>
+<span id="cb1-2"><a href=""></a><span class="fu">{</span><span class="dt">"type"</span><span class="fu">:</span><span class="st">"ok"</span><span class="fu">,</span><span class="dt">"process"</span><span class="fu">:</span><span class="dv">1</span><span class="fu">,</span><span class="dt">"time"</span><span class="fu">:</span><span class="dv">105</span><span class="fu">,</span><span class="dt">"f"</span><span class="fu">:</span><span class="st">"write"</span><span class="fu">,</span><span class="dt">"value"</span><span class="fu">:{</span><span class="dt">"k"</span><span class="fu">:</span><span class="st">"x"</span><span class="fu">,</span><span class="dt">"v"</span><span class="fu">:</span><span class="dv">1</span><span class="fu">}}</span></span>
+<span id="cb1-3"><a href=""></a><span class="fu">{</span><span class="dt">"type"</span><span class="fu">:</span><span class="st">"invoke"</span><span class="fu">,</span><span class="dt">"process"</span><span class="fu">:</span><span class="dv">2</span><span class="fu">,</span><span class="dt">"time"</span><span class="fu">:</span><span class="dv">106</span><span class="fu">,</span><span class="dt">"f"</span><span class="fu">:</span><span class="st">"read"</span><span class="fu">,</span><span class="dt">"value"</span><span class="fu">:{</span><span class="dt">"k"</span><span class="fu">:</span><span class="st">"x"</span><span class="fu">}}</span></span>
+<span id="cb1-4"><a href=""></a><span class="fu">{</span><span class="dt">"type"</span><span class="fu">:</span><span class="st">"ok"</span><span class="fu">,</span><span class="dt">"process"</span><span class="fu">:</span><span class="dv">2</span><span class="fu">,</span><span class="dt">"time"</span><span class="fu">:</span><span class="dv">107</span><span class="fu">,</span><span class="dt">"f"</span><span class="fu">:</span><span class="st">"read"</span><span class="fu">,</span><span class="dt">"value"</span><span class="fu">:{</span><span class="dt">"k"</span><span class="fu">:</span><span class="st">"x"</span><span class="fu">,</span><span class="dt">"v"</span><span class="fu">:</span><span class="dv">1</span><span class="fu">}}</span></span></code><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>注记</strong></p>
+</div>
+<div class="callout-content">
+<p>没有 invoke 或 process 丢失，会让很多检查器<strong>无法判定</strong>（尤其线性化检查）</p>
+</div>
+</div>
+</div>
+</section>
+<section id="工作负载-1register寄存器" class="slide level2">
+<h2>工作负载 1：Register（寄存器）</h2>
+<ul>
+<li><p><strong>语义</strong>：单键读写<code>write(v)</code>，<code>read() -&gt; v</code></p></li>
+<li><p>验证<strong>线性一致性/顺序一致性</strong>最经典的负载</p></li>
+<li><p><strong>检查器</strong>：</p>
+<ul>
+<li><strong>Linearizability（线性化检查器）</strong>：Knossos/Porcupine</li>
+<li><strong>Sequential Consistency</strong>：顺序一致性检查（较少单独使用）</li>
+</ul></li>
+<li><p><strong>典型不变式</strong>：读不得<strong>倒退</strong>，读到的值必须来自<strong>某次写</strong>；时间顺序要尊重<strong>返回-调用</strong>关系</p></li>
+</ul>
+</section>
+<section id="工作负载-2cas-registercompare-and-set" class="slide level2">
+<h2>工作负载 2：CAS-Register（Compare-And-Set）</h2>
+<ul>
+<li><strong>语义</strong>：<code>cas(expect, update)</code> + 读写</li>
+<li>能直接暴露“原子性缺失/ABA 问题/重试非幂等”的实现缺陷</li>
+<li><strong>检查器</strong>：线性化检查器（扩展 CAS 语义），以及<strong>CAS 特定不变式</strong>（失败的 CAS 不得改变状态）</li>
+</ul>
+</section>
+<section id="工作负载-3set集合" class="slide level2">
+<h2>工作负载 3：Set（集合）</h2>
+<ul>
+<li><strong>语义</strong>：<code>add(x) / remove(x) / read()</code></li>
+<li><strong>检查器</strong>：Set 线性化（操作级）或 <strong>集合不变式</strong>（如“无重复”、“add 后最终可见”）</li>
+<li><strong>常见缺陷</strong>：重复、幽灵元素（remove 未生效）、并发 add/remove 冲突处理不一致</li>
+</ul>
+</section>
+<section id="工作负载-4list-append-append-only-log" class="slide level2">
+<h2>工作负载 4：List-Append / Append-Only Log</h2>
+<ul>
+<li><p><strong>语义</strong>：只允许 <code>append(e)</code> 与 <code>read()</code>（返回序列）</p></li>
+<li><p><strong>检查点</strong>：</p>
+<ul>
+<li><strong>原子追加</strong>：一次 append 不能变成“半条”、“乱序”</li>
+<li><strong>前缀性质</strong>：后续读到的列表应包含先前读到的列表作为<strong>前缀</strong>（单调增）</li>
+</ul></li>
+<li><p><strong>检查器</strong>：</p>
+<ul>
+<li>线性化检查（append 的线性化点）</li>
+<li><strong>Prefix / Monotonic</strong> 检查（常见于日志系统与复制链路）</li>
+</ul></li>
+</ul>
+</section>
+<section id="工作负载-5queue-work-queue" class="slide level2">
+<h2>工作负载 5：Queue / Work-Queue</h2>
+<ul>
+<li><p><strong>语义</strong>：<code>enqueue(x)</code> / <code>dequeue() -&gt; x|nil</code></p></li>
+<li><p><strong>至少一次/至多一次</strong> 交付、<strong>FIFO</strong>、重复/丢失</p></li>
+<li><p><strong>检查器</strong>：</p>
+<ul>
+<li><strong>Queue 线性化</strong>（强 FIFO）或<strong>宽松检查</strong>（At-least-once：允许重复，不允许丢失）</li>
+</ul></li>
+<li><p>很多系统<strong>不保证强 FIFO</strong>，需在报告中<strong>明确契约</strong>并用相应检查器</p></li>
+</ul>
+</section>
+<section id="工作负载-6map-key-value多键" class="slide level2">
+<h2>工作负载 6：Map / Key-Value（多键）</h2>
+<ul>
+<li><strong>语义</strong>：<code>put(k,v)</code> / <code>get(k)</code> / <code>delete(k)</code></li>
+<li><strong>按键分桶</strong>调用单键检查器（组合线性化）</li>
+<li><strong>局限</strong>：<strong>跨键关系</strong>（事务不变式）无法验证，需事务工作负载 + Elle</li>
+</ul>
+</section>
+<section id="工作负载-7txn-bank转账-订单事务" class="slide level2">
+<h2>工作负载 7：Txn-Bank（转账）/ 订单事务</h2>
+<ul>
+<li><p><strong>语义</strong>：事务性读写多键（如 <code>from</code> 扣款、<code>to</code> 加款）</p></li>
+<li><p><strong>不变式</strong>：<strong>总额守恒</strong>、无负余额、唯一性等</p></li>
+<li><p><strong>检查器</strong>：</p>
+<ul>
+<li><strong>Elle（事务检查器）</strong>：构图 wr/ww/rw，识别 <strong>G1/G2</strong>、<strong>lost update</strong>、<strong>write skew</strong>、<strong>phantom</strong></li>
+<li><strong>自定义不变式</strong>：合计金额、唯一键、引用完整性</li>
+</ul></li>
+<li><p>能直接检出 <strong>SI/RC/Serializable</strong> 的真实承诺</p></li>
+</ul>
+</section>
+<section id="工作负载-8唯一索引-约束验证" class="slide level2">
+<h2>工作负载 8：唯一索引 / 约束验证</h2>
+<ul>
+<li><p><strong>语义</strong>：对某唯一键 <code>u</code> 并发插入/更新</p></li>
+<li><p><strong>不变式</strong>：<strong>唯一性</strong>、无重复记录</p></li>
+<li><p><strong>检查器</strong>：</p>
+<ul>
+<li><strong>Uniqueness</strong>（统计重复）</li>
+<li>Elle/依赖图可辅助诊断：是否由于 RC/SI 级别与写路径导致<strong>写偏差</strong>或<strong>非原子检查+插入</strong></li>
+</ul></li>
+</ul>
+</section>
+<section id="会话语义工作负载" class="slide level2">
+<h2>会话语义工作负载</h2>
+<ul>
+<li><p><strong>语义</strong>：保持会话（process）粘滞，产生跨请求依赖</p></li>
+<li><p><strong>检查器</strong>：</p>
+<ul>
+<li><strong>Monotonic Reads</strong>：同一会话读到的视图<strong>不倒退</strong></li>
+<li><strong>Read-Your-Writes（RYW）</strong>：会话内写入后，后续读<strong>必须可见</strong></li>
+<li><strong>Writes-Follow-Reads（WFR）</strong>：后续写不得基于<strong>更旧</strong>的前态</li>
+</ul></li>
+<li><p>适用于 Follower Read/Cache/多活读路径的用户感知一致性</p></li>
+</ul>
+</section>
+<section id="工作负载" class="slide level2 smaller">
+<h2>工作负载</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 14%">
+<col style="width: 28%">
+<col style="width: 32%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>系统承诺</th>
+<th>首选工作负载</th>
+<th>核心检查器</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>强一致 KV（单键）</td>
+<td>Register / CAS</td>
+<td>线性化</td>
+<td>验证“强一致读写”最直接</td>
+</tr>
+<tr class="even">
+<td>日志/消息流</td>
+<td>Append-Only</td>
+<td>Prefix/Monotonic + 线性化</td>
+<td>至少一次/顺序保证</td>
+</tr>
+<tr class="odd">
+<td>用户资料/配置</td>
+<td>Map + RYW/Monotonic</td>
+<td>会话检查</td>
+<td>读己之写/单调感知</td>
+</tr>
+<tr class="even">
+<td>支付/转账</td>
+<td>Txn-Bank</td>
+<td>Elle + 守恒不变式</td>
+<td>看 G1/G2、写偏差</td>
+</tr>
+<tr class="odd">
+<td>电商订单</td>
+<td>Txn-Order</td>
+<td>Elle + 唯一/外键</td>
+<td>幻读/唯一性冲突</td>
+</tr>
+<tr class="even">
+<td>去中心集合</td>
+<td>Set/OR-Set</td>
+<td>线性化/CRDT 收敛</td>
+<td>并发 add/remove 语义</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="线性化检查器" class="slide level2">
+<h2>线性化检查器</h2>
+<ul>
+<li><p><strong>Knossos / Porcupine</strong>（经典）</p>
+<ul>
+<li><strong>输入</strong>：操作历史（寄存器/队列/集合…）</li>
+<li><strong>原理</strong>：为每次操作分配“线性化点”，通过<strong>回溯/剪枝</strong>找一个不矛盾的全序</li>
+<li><strong>输出</strong>：线性化/不线性化 + 反例历史</li>
+</ul></li>
+<li><p><strong>变体</strong>：允许<strong>弱语义</strong>（如非 FIFO 队列）时，需替换模型或放宽断言</p></li>
+</ul>
+</section>
+<section id="elle-事务检查器" class="slide level2">
+<h2>Elle 事务检查器</h2>
+<ul>
+<li>从<strong>事务历史</strong>自动恢复 wr/ww/rw 依赖，判断是否<strong>可串行化</strong></li>
+<li>报告 <strong>G1（脏读/中间读/信息环）</strong>、<strong>G2（反依赖环）</strong>、<strong>lost update</strong>、<strong>write skew/phantom</strong> 等</li>
+<li><strong>优势</strong>：不需要系统内部锁或 MVCC 标记，仅凭外部可观测操作</li>
+<li>报告会给出最小环、涉及键/值与事务 ID，方便<strong>复现实验</strong></li>
+</ul>
+</section>
+<section id="检查器的可达性" class="slide level2">
+<h2>检查器的可达性</h2>
+<ul>
+<li><p><strong>强 → 弱</strong>（难度与说明）</p>
+<ul>
+<li>线性化（强、代价高、小历史）</li>
+<li>顺序一致 / 前缀单调（中）</li>
+<li>会话语义（较轻）</li>
+<li>自定义不变式（最轻，覆盖面取决于定义）</li>
+</ul></li>
+<li><p><strong>策略</strong>：<strong>先强后弱</strong>、<strong>先窄后宽</strong>（小历史深挖 + 大历史用不变式）</p></li>
+</ul>
+</section>
+<section id="生成器的关键参数" class="slide level2 smaller">
+<h2>生成器的关键参数</h2>
+<ul>
+<li><strong>键空间</strong>（cardinality）与<strong>访问偏斜</strong>（Zipf/热点）</li>
+<li><strong>操作混合</strong>（读/写/CAS 比例）</li>
+<li><strong>并发度</strong>（线程数/每秒操作）与<strong>操作时长分布</strong>（注入 p99 尾延迟）</li>
+<li><strong>值大小</strong>、事务大小（读写集合）</li>
+<li><strong>Nemesis 时间表</strong>：分区模式、暂停/恢复节奏、时钟偏移幅度、磁盘/IO 故障注入窗口</li>
+</ul>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>提示</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>同一系统</strong>在不同参数下<strong>暴露不同缺陷</strong>；实验矩阵要<strong>覆盖典型组合</strong></p>
+</div>
+</div>
+</div>
+</section>
+<section id="组合检查" class="slide level2">
+<h2>组合检查</h2>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg aria-roledescription="flowchart-v2" role="graphics-document document" viewbox="0 0 935.84375 174" style="; display: block; margin: auto auto auto auto" class="flowchart" xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="960" id="mermaid-figure-2" height="480">
+<style>#mermaid-figure-2{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;fill:#333;}#mermaid-figure-2 .error-icon{fill:#552222;}#mermaid-figure-2 .error-text{fill:#552222;stroke:#552222;}#mermaid-figure-2 .edge-thickness-normal{stroke-width:1px;}#mermaid-figure-2 .edge-thickness-thick{stroke-width:3.5px;}#mermaid-figure-2 .edge-pattern-solid{stroke-dasharray:0;}#mermaid-figure-2 .edge-thickness-invisible{stroke-width:0;fill:none;}#mermaid-figure-2 .edge-pattern-dashed{stroke-dasharray:3;}#mermaid-figure-2 .edge-pattern-dotted{stroke-dasharray:2;}#mermaid-figure-2 .marker{fill:#333333;stroke:#333333;}#mermaid-figure-2 .marker.cross{stroke:#333333;}#mermaid-figure-2 svg{font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:16px;}#mermaid-figure-2 p{margin:0;}#mermaid-figure-2 .label{font-family:"trebuchet ms",verdana,arial,sans-serif;color:#333;}#mermaid-figure-2 .cluster-label text{fill:#333;}#mermaid-figure-2 .cluster-label span{color:#333;}#mermaid-figure-2 .cluster-label span p{background-color:transparent;}#mermaid-figure-2 .label text,#mermaid-figure-2 span{fill:#333;color:#333;}#mermaid-figure-2 .node rect,#mermaid-figure-2 .node circle,#mermaid-figure-2 .node ellipse,#mermaid-figure-2 .node polygon,#mermaid-figure-2 .node path{fill:#ECECFF;stroke:#9370DB;stroke-width:1px;}#mermaid-figure-2 .rough-node .label text,#mermaid-figure-2 .node .label text{text-anchor:middle;}#mermaid-figure-2 .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#mermaid-figure-2 .node .label{text-align:center;}#mermaid-figure-2 .node.clickable{cursor:pointer;}#mermaid-figure-2 .arrowheadPath{fill:#333333;}#mermaid-figure-2 .edgePath .path{stroke:#333333;stroke-width:2.0px;}#mermaid-figure-2 .flowchart-link{stroke:#333333;fill:none;}#mermaid-figure-2 .edgeLabel{background-color:rgba(232,232,232, 0.8);text-align:center;}#mermaid-figure-2 .edgeLabel p{background-color:rgba(232,232,232, 0.8);}#mermaid-figure-2 .edgeLabel rect{opacity:0.5;background-color:rgba(232,232,232, 0.8);fill:rgba(232,232,232, 0.8);}#mermaid-figure-2 .labelBkg{background-color:rgba(232, 232, 232, 0.5);}#mermaid-figure-2 .cluster rect{fill:#ffffde;stroke:#aaaa33;stroke-width:1px;}#mermaid-figure-2 .cluster text{fill:#333;}#mermaid-figure-2 .cluster span{color:#333;}#mermaid-figure-2 div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:"trebuchet ms",verdana,arial,sans-serif;font-size:12px;background:hsl(80, 100%, 96.2745098039%);border:1px solid #aaaa33;border-radius:2px;pointer-events:none;z-index:100;}#mermaid-figure-2 .flowchartTitleText{text-anchor:middle;font-size:18px;fill:#333;}#mermaid-figure-2 :root{--mermaid-font-family:"trebuchet ms",verdana,arial,sans-serif;}</style>
+<g><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647575_flowchart-v2-pointEnd"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 0 L 10 5 L 0 10 z"></path></marker><marker orient="auto" markerheight="8" markerwidth="8" markerunits="userSpaceOnUse" refy="5" refx="4.5" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647575_flowchart-v2-pointStart"><path style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 0 5 L 10 10 L 10 0 z"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="11" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647575_flowchart-v2-circleEnd"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5" refx="-1" viewbox="0 0 10 10" class="marker flowchart-v2" id="mermaid-1762307647575_flowchart-v2-circleStart"><circle style="stroke-width: 1; stroke-dasharray: 1, 0;" class="arrowMarkerPath" r="5" cy="5" cx="5"></circle></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="12" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307647575_flowchart-v2-crossEnd"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><marker orient="auto" markerheight="11" markerwidth="11" markerunits="userSpaceOnUse" refy="5.2" refx="-1" viewbox="0 0 11 11" class="marker cross flowchart-v2" id="mermaid-1762307647575_flowchart-v2-crossStart"><path style="stroke-width: 2; stroke-dasharray: 1, 0;" class="arrowMarkerPath" d="M 1,1 l 9,9 M 10,1 l -9,9"></path></marker><g class="root"><g class="clusters"></g><g class="edgePaths"><path marker-end="url(#mermaid-1762307647575_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_G_SUT_0" d="M206.281,35L213.659,35C221.036,35,235.792,35,245.253,37.873C254.714,40.746,258.88,46.493,262.656,51.7C266.431,56.906,269.815,61.573,271.507,63.907L273.199,66.24"></path><path marker-end="url(#mermaid-1762307647575_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_N_SUT_1" d="M225.547,139L229.714,139C233.88,139,242.214,139,248.464,136.127C254.714,133.254,258.88,127.507,262.656,122.3C266.431,117.094,269.815,112.427,271.507,110.093L273.199,107.76"></path><path marker-end="url(#mermaid-1762307647575_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_SUT_H_2" d="M317.906,87L322.073,87C326.24,87,334.573,87,340.823,87C347.073,87,351.24,87,354.74,87C358.24,87,361.073,87,362.49,87L363.906,87"></path><path marker-end="url(#mermaid-1762307647575_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_H_K1_3" d="M507.529,60L516.212,55.833C524.894,51.667,542.26,43.333,554.64,39.167C567.02,35,574.414,35,581.142,35C587.87,35,593.931,35,596.962,35L599.992,35"></path><path marker-end="url(#mermaid-1762307647575_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_H_K2_4" d="M507.529,114L516.212,118.167C524.894,122.333,542.26,130.667,553.026,134.833C563.792,139,567.958,139,571.458,139C574.958,139,577.792,139,579.208,139L580.625,139"></path><path marker-end="url(#mermaid-1762307647575_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_K1_R_5" d="M766.477,35L773.871,35C781.266,35,796.055,35,806.294,37.083C816.533,39.167,822.222,43.333,827.373,47.106C832.524,50.879,837.138,54.258,839.445,55.947L841.751,57.637"></path><path marker-end="url(#mermaid-1762307647575_flowchart-v2-pointEnd)" style="" class="edge-thickness-normal edge-pattern-solid edge-thickness-normal edge-pattern-solid flowchart-link" id="L_K2_R_6" d="M785.844,139L790.01,139C794.177,139,802.51,139,809.522,136.917C816.533,134.833,822.222,130.667,827.373,126.894C832.524,123.121,837.138,119.742,839.445,118.053L841.751,116.363"></path></g><g class="edgeLabels"><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g><g class="edgeLabel"><g transform="translate(0, 0)" class="label"><foreignobject height="0" width="0">
+<div class="labelBkg" style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="edgeLabel"></span>
+</div>
+</foreignobject></g></g></g><g class="nodes"><g transform="translate(116.7734375, 35)" id="flowchart-G-0" class="node default"><rect height="54" width="179.015625" y="-27" x="-89.5078125" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-59.5078125, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="119.015625">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Txn-Bank 生成器
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(296.7265625, 87)" id="flowchart-SUT-1" class="node default"><path transform="translate(-21.1796875, -28.991410699281115)" style="" class="basic label-container" d="M0,6.327607132854076 a21.1796875,6.327607132854076 0,0,0 42.359375,0 a21.1796875,6.327607132854076 0,0,0 -42.359375,0 l0,45.32760713285408 a21.1796875,6.327607132854076 0,0,0 42.359375,0 l0,-45.32760713285408"></path><g transform="translate(-13.6796875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="27.359375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+SUT
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(116.7734375, 139)" id="flowchart-N-2" class="node default"><rect height="54" width="217.546875" y="-27" x="-108.7734375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-78.7734375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="157.546875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Nemesis: 半隔离+暂停
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(451.265625, 87)" id="flowchart-H-5" class="node default"><rect height="54" width="166.71875" y="-27" x="-83.359375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-53.359375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="106.71875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+History(JSONL)
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(685.234375, 35)" id="flowchart-K1-7" class="node default"><rect height="54" width="162.484375" y="-27" x="-81.2421875" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-51.2421875, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="102.484375">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+Elle(事务异常)
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(685.234375, 139)" id="flowchart-K2-9" class="node default"><rect height="54" width="201.21875" y="-27" x="-100.609375" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-70.609375, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="141.21875">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+守恒/唯一性 不变式
+</p>
+</span>
+</div>
+</foreignobject></g></g><g transform="translate(881.84375, 87)" id="flowchart-R-11" class="node default"><rect height="54" width="92" y="-27" x="-46" data-et="node" data-id="abc" style="" class="basic label-container"></rect><g transform="translate(-16, -12)" style="" class="label"><rect></rect><foreignobject height="24" width="32">
+<div style="display: table-cell; white-space: nowrap; line-height: 1.5; max-width: 200px; text-align: center;" data-xmlns="http://www.w3.org/1999/xhtml">
+<span class="nodeLabel">
+<p>
+报告
+</p>
+</span>
+</div>
+</foreignobject></g></g></g></g></g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<ul>
+<li>用 Elle 判断<strong>可串行化</strong>；用不变式守恒检查<strong>业务失败</strong>；两者<strong>互证</strong></li>
+</ul>
+</section>
+<section id="报告结构" class="slide level2">
+<h2>报告结构</h2>
+<ol type="1">
+<li><strong>宣称</strong>：系统声称 {Linearizable / SI / RC …}</li>
+<li><strong>工作负载</strong>：{Register/CAS/Txn-Bank/…}，参数（并发/键空间/值大小）</li>
+<li><strong>Nemesis</strong>：{分区/暂停/时钟偏移/磁盘…} 的具体节奏</li>
+<li><strong>结果</strong>：Checker 输出（线性化失败/Elle 环），附<strong>最小反例历史</strong></li>
+<li><strong>结论</strong>：宣称 vs 证据（是否打穿）</li>
+<li><strong>复现</strong>：脚本/种子/环境版本；修复与回归计划</li>
+</ol>
+</section></section>
+<section>
+<section id="最小验证器" class="title-slide slide level1 center">
+<h1>最小验证器</h1>
+
+</section>
+<section id="课堂演示" class="slide level2">
+<h2>课堂演示</h2>
+<ul>
+<li>单对象一致性（Register）：演示 Linearizable vs Follower Read（有界旧）+ 分区/复制滞后造成的陈旧读、读己之写失败</li>
+<li>事务一致性（Bank 转账）：演示丢失更新/总额不守恒，并输出最小反例</li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="sourceCode numberSource shell number-lines code-with-copy"><code class="sourceCode"><span id="cb2-1"><a href=""></a># 场景1：弱一致寄存器（读有时走 follower，且复制有滞后），容易被抓到线性化失败/RYW 失败</span>
+<span id="cb2-2"><a href=""></a>python mini_jepsen.py --scenario register-weak --clients 8 --duration 5 --nemesis lag,route</span>
+<span id="cb2-3"><a href=""></a># 场景2：强一致寄存器（加锁 + 只读 leader），应全部通过</span>
+<span id="cb2-4"><a href=""></a>python mini_jepsen.py --scenario register-strong --clients 8 --duration 5</span>
+<span id="cb2-5"><a href=""></a># 场景3：银行转账（弱：无事务保护，易丢失更新）</span>
+<span id="cb2-6"><a href=""></a>python mini_jepsen.py --scenario bank-weak --clients 8 --duration 5</span>
+<span id="cb2-7"><a href=""></a># 场景4：银行转账（强：加全局锁）</span>
+<span id="cb2-8"><a href=""></a>python mini_jepsen.py --scenario bank-strong --clients 8 --duration 5</span></code><button title="复制到剪贴板" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="总结" class="slide level2">
+<h2>总结</h2>
+<p><strong>不要相信，要验证</strong>：把<strong>不变式</strong>转为<strong>可机检</strong>的历史与检查器</p>
+
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="slide08_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="slide08_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="slide08_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="slide08_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="slide08_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="slide08_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="slide08_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="slide08_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="slide08_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="slide08_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="slide08_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': true,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "已复制");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "已复制");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+            const codeEl = trigger.previousElementSibling.cloneNode(true);
+            for (const childEl of codeEl.children) {
+              if (isCodeAnnotation(childEl)) {
+                childEl.remove();
+              }
+            }
+            return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
