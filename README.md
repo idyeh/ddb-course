@@ -60,6 +60,3 @@ demo_dir="$(mktemp -d)"
 (cd "$demo_dir" && python3 "$repo_dir/code/kv_snap_recover.py")
 ```
 
-## 课程大作业
-
-[课程大作业说明](lectures/slide10.html)列出了四类选题，分别是实现与验证、基于现有系统的验证实验、论文阅读与对比，以及分布式数据库应用开发。查看课件中的选题编号、立项要求、评分标准和提交方式。[讲义源文件](lectures/slide10.qmd)
